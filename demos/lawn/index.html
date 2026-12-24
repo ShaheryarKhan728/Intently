@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#de2a6b">
   <link rel="preload" href="../../fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="store.css">
-  <script type="importmap">{ "imports": { "stemmer": "../../vendor/stemmer.js" } }</script>
+  <script type="importmap">{ "imports": { "three": "../../vendor/three.js", "stemmer": "../../vendor/stemmer.js" } }</script>
 </head>
 <body>
   <div class="ribbon">
@@ -39,22 +39,28 @@
   </header>
 
   <main>
-    <section class="hero" id="hero" aria-labelledby="hero-title">
-      <div class="hero-motifs" id="motifs" aria-hidden="true"></div>
-      <div class="hero-copy">
-        <p class="hero-kicker">Summer lawn, block printed</p>
-        <h1 id="hero-title">Ask for it the way you'd say it</h1>
-        <p class="hero-lede">Type <q>kala lawn suit 5000 se kam</q> or <q><bdi lang="ur" dir="rtl">سفید کرتا</bdi></q>. The search reads the colour, the budget and what you mean, in English, Roman Urdu or Urdu.</p>
-        <button class="play" type="button" id="play"><span class="play-dot" aria-hidden="true"></span>Watch it search</button>
+    <section class="yard" id="hero" aria-labelledby="hero-title">
+      <div class="yard-stage" id="stage">
+        <canvas class="yard-canvas" id="yard" tabindex="0" aria-label="Block-printed cloth hanging in a courtyard. Drag a piece to move it, or press Enter to open one."></canvas>
+        <div class="bolts" id="bolts" aria-hidden="true"></div>
+        <div class="yard-copy" id="copy-a">
+          <p class="hero-kicker">Summer lawn, block printed</p>
+          <h1 id="hero-title">Ask for it the way you'd say it</h1>
+          <p class="hero-lede">Type <q>kala lawn suit 5000 se kam</q> or <q><bdi lang="ur" dir="rtl">سفید کرتا</bdi></q>. The search reads the colour, the budget and what you mean, in English, Roman Urdu or Urdu.</p>
+          <button class="play" type="button" id="play"><span class="play-dot" aria-hidden="true"></span>Watch it search</button>
+        </div>
+        <div class="yard-ask" id="copy-b">
+          <p class="yard-ask-k">The shop is open</p>
+          <h2>What are you looking for?</h2>
+          <div class="tags" id="asks" aria-label="Example searches"></div>
+        </div>
+        <p class="yard-hint" id="hint"><span class="hint-hand" aria-hidden="true"></span><span class="hint-text">Move across the cloth, drag it, tap a piece</span></p>
+        <p class="yard-cue" id="cue" aria-hidden="true">Scroll to part the cloth</p>
+        <div class="cursor" id="cursor" aria-hidden="true"><span>Drag it<br>or click to open</span></div>
       </div>
-      <div class="bolts" id="bolts" aria-hidden="true"></div>
     </section>
 
-    <div class="asks" aria-label="Example searches">
-      <div class="asks-track" id="asks"></div>
-    </div>
-
-    <div class="band" aria-hidden="true"></div>
+    <div class="band" id="band" aria-hidden="true"></div>
 
     <section class="shelf" aria-live="polite">
       <div class="shelf-head" id="shelf-head">
@@ -80,7 +86,7 @@
   </main>
 
   <dialog class="look" id="look" aria-labelledby="look-title">
-    <div class="look-art" id="look-art"></div>
+    <div class="look-art" id="look-art"><canvas id="look-cloth" aria-hidden="true"></canvas><p class="look-hint">Grab the cloth and move it</p></div>
     <div class="look-info">
       <p class="look-brand" id="look-brand"></p>
       <h2 id="look-title"></h2>

@@ -5,6 +5,9 @@ export {
   Points, BufferGeometry, Float32BufferAttribute, PointsMaterial, Vector2, Vector3, Color, Fog, DoubleSide,
   AdditiveBlending, SpotLight, AmbientLight, DirectionalLight, PointLight, PMREMGenerator, ACESFilmicToneMapping,
   PCFSoftShadowMap, QuadraticBezierCurve3, MathUtils, Clock, ConeGeometry, Shape, ExtrudeGeometry, LatheGeometry,
+  // the Chhaap demo's cloth
+  HemisphereLight, BufferAttribute, DynamicDrawUsage, TubeGeometry, CatmullRomCurve3, BoxGeometry, Raycaster, Plane,
+  ShaderMaterial, OrthographicCamera, LinearSRGBColorSpace, NoColorSpace, LinearFilter, RepeatWrapping,
 } from "three";
 export { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 export { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
