@@ -37,8 +37,15 @@ The "Try it" chapter runs the same steps as the live service (rules reader, keyw
 - `tools/build_index.py`: builds `data/demo-index.json` and `data/demo-svd.bin` from it, using the search service's own code. Run it from a checkout of the search service:
 
 ```
-python tools/build_index.py
+python tools/build_index.py                  # the main site's sample
+python tools/build_index.py demos/lawn/data  # the store demo's sample
 ```
+
+## Demos
+
+Full sites that show Intently inside a real kind of product. Each lives in `demos/` and uses the same in-browser search from `src/engine.js`, with its own sample in its own `data/` folder. Chapter 05 links to them.
+
+- `demos/lawn/`: Chhaap, a clothing store with 48 made-up Pakistani pieces (lawn suits, kurtas, shawls, bridal, shoes). Search in English, Roman Urdu or Urdu; the store keeps the colour, budget and kind the search reads, and "How it searched" shows the keyword, meaning and merged lists. "Watch it search" types searches by itself, for screen recordings, and `#play` at the end of the address starts it on load. `?q=` opens a search. Product pictures are block-print patterns drawn in code (`pattern.js`). Fonts: Shrikhand, Schibsted Grotesk and Gulzar (SIL Open Font Licence).
 
 ## Libraries and fonts
 
@@ -57,3 +64,4 @@ npm run vendor
 - `src/cards.js`: draws the card, chip and search bar textures
 - `src/app.js`: scroll, chapters, the typing loop, try it, code tabs and the form
 - `src/engine.js`: the in-browser search
+- `demos/`: the demo sites

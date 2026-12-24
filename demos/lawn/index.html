@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chhaap, a demo store searched by Intently</title>
+  <meta name="claude:search" content="A demo clothing store selling block-printed lawn suits, kurtas and shawls, with a search box that understands English, Roman Urdu and Urdu. Type how you would ask in a shop and it reads the colour, budget and kind of item. Pink and black storefront, Pakistani fashion shop.">
+  <meta name="description" content="A demo store for Intently: search a sample of 48 Pakistani clothing items in English, Roman Urdu or Urdu.">
+  <meta name="theme-color" content="#de2a6b">
+  <link rel="preload" href="../../fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="store.css">
+  <script type="importmap">{ "imports": { "stemmer": "../../vendor/stemmer.js" } }</script>
+</head>
+<body>
+  <div class="ribbon">
+    <p>This is a demo store. Its search is <a href="../../#anything">Intently</a>.</p>
+    <a class="ribbon-back" href="../../#anything">Back to Intently</a>
+  </div>
+
+  <header class="top">
+    <a class="logo" href="#" id="home-link" aria-label="Chhaap, home">Chhaap</a>
+    <nav class="depts" id="depts" aria-label="Departments">
+      <button type="button" data-dept="">All</button>
+      <button type="button" data-dept="Women">Women</button>
+      <button type="button" data-dept="Men">Men</button>
+      <button type="button" data-dept="Kids">Kids</button>
+      <button type="button" data-dept="Home">Home</button>
+    </nav>
+    <form class="find" id="find" role="search" autocomplete="off">
+      <label class="sr" for="q">Search the store</label>
+      <svg class="find-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q" name="q" type="search" dir="auto" placeholder="Search the way you'd say it" enterkeyhint="search">
+      <button type="button" class="find-clear" id="clear" aria-label="Clear search" hidden>×</button>
+      <div class="suggest" id="suggest" hidden>
+        <p>Try asking</p>
+        <ul id="suggest-list"></ul>
+      </div>
+    </form>
+  </header>
+
+  <main>
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="hero-kicker">Summer lawn, block printed</p>
+        <h1 id="hero-title">Ask for it the way you'd say it</h1>
+        <p class="hero-lede">Type <q>kala lawn suit 5000 se kam</q> or <q><bdi lang="ur" dir="rtl">سفید کرتا</bdi></q>. The search reads the colour, the budget and what you mean, in English, Roman Urdu or Urdu.</p>
+        <button class="play" type="button" id="play"><span class="play-dot" aria-hidden="true"></span>Watch it search</button>
+      </div>
+      <div class="bolts" id="bolts" aria-hidden="true"></div>
+    </section>
+
+    <div class="asks" aria-label="Example searches">
+      <div class="asks-track" id="asks"></div>
+    </div>
+
+    <section class="shelf" aria-live="polite">
+      <div class="shelf-head" id="shelf-head">
+        <h2 id="shelf-title">New in</h2>
+        <p id="shelf-sub">48 pieces, from everyday lawn to bridal</p>
+      </div>
+      <div class="read" id="read" hidden>
+        <p class="read-label">The search understood</p>
+        <ul class="read-chips" id="read-chips"></ul>
+        <button type="button" class="how-btn" id="how-btn" aria-expanded="false" aria-controls="how">How it searched</button>
+      </div>
+      <div class="how" id="how" hidden>
+        <div class="how-col"><h3>Keyword search</h3><p>Finds the words</p><ol id="how-kw"></ol></div>
+        <div class="how-col how-merged"><h3>What you see</h3><p>Both lists, merged</p><ol id="how-merged"></ol></div>
+        <div class="how-col"><h3>Meaning search</h3><p>Finds the idea</p><ol id="how-vec"></ol></div>
+      </div>
+      <ul class="grid" id="grid"></ul>
+      <div class="more" id="more" hidden>
+        <h3>You might also like</h3>
+        <ul class="grid grid-small" id="grid-more"></ul>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="look" id="look" aria-labelledby="look-title">
+    <div class="look-art" id="look-art"></div>
+    <div class="look-info">
+      <p class="look-brand" id="look-brand"></p>
+      <h2 id="look-title"></h2>
+      <p class="look-price" id="look-price"></p>
+      <p id="look-desc"></p>
+      <dl class="look-attrs" id="look-attrs"></dl>
+      <p class="look-note">A sample item in a demo store. Nothing here is for sale.</p>
+      <button type="button" class="look-close" id="look-close">Close</button>
+    </div>
+  </dialog>
+
+  <footer class="foot">
+    <p class="foot-logo">Chhaap</p>
+    <p>A demo store with 48 made-up items and block-print artwork drawn in code. The search runs in your browser with Intently's built-in model; a live store uses a larger multilingual model on its own server.</p>
+    <a class="foot-cta" href="../../#keys">Get Intently for your store</a>
+  </footer>
+
+  <script src="../../vendor/gsap.min.js"></script>
+  <script type="module" src="store.js"></script>
+</body>
+</html>

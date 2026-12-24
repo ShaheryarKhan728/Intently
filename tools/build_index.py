@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -24,11 +25,13 @@ from storesearch.filters import colors_from_text
 from storesearch.providers.embeddings import BuiltinLSAEmbedder, EmbeddingConfig
 
 ROOT = Path(__file__).resolve().parents[1]
+# Folder holding catalog.csv; the index files are written beside it. Defaults to data/, e.g. pass demos/lawn/data for the store demo.
+DATA = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "data"
 CORE = {"id", "title", "description", "category", "product_class", "brand", "price", "url", "image_url", "color"}
 
 
 def main():
-    rows = list(csv.DictReader(open(ROOT / "data" / "catalog.csv", encoding="utf-8")))
+    rows = list(csv.DictReader(open(DATA / "catalog.csv", encoding="utf-8")))
     products, texts = [], []
     for r in rows:
         attrs = {k: v for k, v in r.items() if k not in CORE and v}
@@ -60,7 +63,7 @@ def main():
     pos = pos / np.abs(pos).max(0)
 
     comps = svd.components_.astype("<f4")
-    (ROOT / "data" / "demo-svd.bin").write_bytes(comps.tobytes())
+    (DATA / "demo-svd.bin").write_bytes(comps.tobytes())
     out = {
         "model": "builtin_lsa", "dim": int(svd.n_components),
         "word": {"vocab": vocab(w), "idf": [round(float(x), 6) for x in w.idf_], "stop_words": sorted(ENGLISH_STOP_WORDS)},
@@ -73,7 +76,7 @@ def main():
         "checks": [{"q": q, "vec": [round(float(x), 6) for x in emb.embed_query(q)]}
                    for q in ["waterproof jacket", "something warm for a cold night", "how do I get my money back"]],
     }
-    (ROOT / "data" / "demo-index.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (DATA / "demo-index.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(products)} products, dim {out['dim']}, features {comps.shape[1]}")
 
 
