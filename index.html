@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intently: search that knows what people mean</title>
+  <meta name="description" content="Intently reads what people mean when they search, and finds it in your products, help articles, listings or anything else you have. One script tag to add.">
+  <meta name="claude:search" content="Intently search: reads intent, meaning space, keyword and meaning merged, try it, works on anything, add with one line, get API keys">
+  <meta name="theme-color" content="#101113">
+  <link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="src/site.css">
+  <script src="config.js"></script>
+  <script type="importmap">{ "imports": { "three": "./vendor/three.js", "stemmer": "./vendor/stemmer.js" } }</script>
+</head>
+<body>
+  <canvas id="studio" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="mark" href="#top" aria-label="Intently, back to top"><span class="dot"></span><span data-name>Intently</span></a>
+    <nav aria-label="Sections">
+      <a href="#intent">How it reads</a>
+      <a href="#try">Try it</a>
+      <a href="#anything">Use cases</a>
+      <a href="#add">Add it</a>
+    </nav>
+    <a class="btn btn-light magnetic" href="#keys"><span>Get API keys</span></a>
+  </header>
+
+  <div class="progress" aria-hidden="true"><span class="progress-n">00</span><span class="progress-bar"><i></i></span><span class="progress-of">/ 06</span></div>
+
+  <main id="top">
+    <section class="chapter hero" data-station="0" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker">Search API</p>
+        <h1 id="hero-title" class="display"><span class="line">Search that knows</span> <span class="line">what people <em>mean</em></span></h1>
+        <p class="lede">People search the way they talk. <span data-name>Intently</span> reads the words, the budget and the reason behind every search, then finds it in your products, articles, listings or anything else you have.</p>
+        <div class="ctas">
+          <a class="btn btn-mint magnetic" href="#try"><span>Try it now</span></a>
+          <a class="btn btn-ghost magnetic" href="#keys"><span>Get API keys</span></a>
+        </div>
+      </div>
+      <p class="scroll-cue" aria-hidden="true"><span></span>Scroll</p>
+    </section>
+
+    <section class="chapter" id="intent" data-station="1" data-n="01" aria-labelledby="c1">
+      <div class="panel">
+        <p class="count">01 / 06</p>
+        <h2 id="c1" class="display big">Reads<br>intent</h2>
+        <p>One sentence, read the way a person would. <span data-name>Intently</span> picks out the budget, the colour and the kind of thing, and keeps the rest as meaning.</p>
+        <ul class="reading" id="reading" aria-live="polite"></ul>
+      </div>
+    </section>
+
+    <section class="chapter" id="space" data-station="2" data-n="02" aria-labelledby="c2">
+      <div class="panel panel-right">
+        <p class="count">02 / 06</p>
+        <h2 id="c2" class="display big">Meaning<br>space</h2>
+        <p>Everything you have gets a place, ordered by what it means. A search lands in that space as a point of light and pulls the closest things to it, even when they share no words.</p>
+        <p class="pair"><span class="q">“can't log in”</span><span class="arrow" aria-hidden="true"></span><span class="a">Reset your password</span></p>
+      </div>
+    </section>
+
+    <section class="chapter" id="weave" data-station="3" data-n="03" aria-labelledby="c3">
+      <div class="panel panel-wide">
+        <p class="count">03 / 06</p>
+        <h2 id="c3" class="display big">Two searches,<br>one answer</h2>
+        <p>Keyword search is sharp on exact words. Meaning search understands the rest. <span data-name>Intently</span> runs both and weaves them into one list.</p>
+        <div class="weave" id="weave-cols">
+          <div><h3>Keyword</h3><ol data-col="keyword"></ol></div>
+          <div class="merged"><h3><span data-name>Intently</span></h3><ol data-col="merged"></ol></div>
+          <div><h3>Meaning</h3><ol data-col="meaning"></ol></div>
+        </div>
+        <p class="small">For “<span id="weave-q"></span>” on the sample catalogue.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="try" data-station="4" data-n="04" aria-labelledby="c4">
+      <div class="panel panel-try">
+        <p class="count">04 / 06</p>
+        <h2 id="c4" class="display big">Try it</h2>
+        <p>This sample has 47 things: products, help articles, homes to rent and recipes. Search for anything and watch where it lands.</p>
+        <form class="try" id="try-form" role="search">
+          <label class="sr" for="try-input">Search the sample catalogue</label>
+          <input id="try-input" type="search" autocomplete="off" spellcheck="false" placeholder="Try “somewhere with a garden for my dog”" maxlength="120">
+          <button class="btn btn-mint magnetic" type="submit"><span>Search</span></button>
+        </form>
+        <div class="examples" id="examples"></div>
+        <div class="readout" id="readout" aria-live="polite"></div>
+        <ol class="results" id="results"></ol>
+        <p class="small" id="try-note">Runs in your browser on a small sample, with the same steps as the live service.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="anything" data-station="5" data-n="05" aria-labelledby="c5">
+      <div class="panel panel-shelf">
+        <p class="count">05 / 06</p>
+        <div class="shelf-head">
+          <h2 id="c5" class="display">Works on anything</h2>
+          <p>If it has words, <span data-name>Intently</span> can search it. Shops, help centres, listings, recipes, documents.</p>
+        </div>
+        <ul class="uses">
+          <li><b>Shops</b><span>“black boots for a wedding under $200”</span></li>
+          <li><b>Help centres</b><span>“how do I get my money back”</span></li>
+          <li><b>Listings</b><span>“flat in Lisbon under 2000”</span></li>
+          <li><b>Recipes and content</b><span>“comfort food when I'm sick”</span></li>
+        </ul>
+        <p class="small">Live demos for each one are on the way, starting with a fashion store.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="add" data-station="6" data-n="06" aria-labelledby="c6">
+      <div class="panel panel-right">
+        <p class="count">06 / 06</p>
+        <h2 id="c6" class="display big">One line<br>to add</h2>
+        <p>Paste one script tag and your search box starts understanding people. Or call the API and draw the results your own way.</p>
+        <div class="code" id="code">
+          <div class="tabs" role="tablist" aria-label="Ways to add it">
+            <button role="tab" aria-selected="true" data-tab="tag">Script tag</button>
+            <button role="tab" aria-selected="false" data-tab="api">Search API</button>
+            <button role="tab" aria-selected="false" data-tab="upload">Add your data</button>
+          </div>
+          <pre><code id="code-body"></code></pre>
+          <button class="copy" id="copy" type="button"><span class="copy-label">Copy</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter keys" id="keys" data-station="7" aria-labelledby="ck">
+      <div class="panel panel-center panel-form">
+        <h2 id="ck" class="display big">Get your keys</h2>
+        <p>Tell us what you'd like to search, and we'll send you API keys and the script.</p>
+        <form id="keys-form" class="keys-form" name="api-keys" method="POST" data-netlify="true" netlify-honeypot="company_url" novalidate>
+          <input type="hidden" name="form-name" value="api-keys">
+          <p class="hp" aria-hidden="true"><label>Leave this empty <input name="company_url" tabindex="-1" autocomplete="off"></label></p>
+          <div class="grid">
+            <label><span>Name</span><input name="name" autocomplete="name" required maxlength="80"></label>
+            <label><span>Work email</span><input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+            <label><span>Website</span><input name="website" type="url" inputmode="url" placeholder="https://" maxlength="200"></label>
+            <label><span>What will you search?</span>
+              <select name="use_case" required>
+                <option value="">Choose one</option>
+                <option>An online shop</option>
+                <option>A help centre or docs</option>
+                <option>Listings (homes, jobs, cars)</option>
+                <option>Recipes, articles or media</option>
+                <option>Something else</option>
+              </select>
+            </label>
+            <label><span>How many items?</span>
+              <select name="size">
+                <option value="">Not sure yet</option>
+                <option>Under 1,000</option>
+                <option>1,000 to 50,000</option>
+                <option>50,000 to 1 million</option>
+                <option>Over 1 million</option>
+              </select>
+            </label>
+            <label><span>Languages your users search in</span><input name="languages" placeholder="English, Arabic, Spanish…" maxlength="160"></label>
+            <label class="full"><span>Anything else</span><textarea name="message" rows="3" maxlength="1500"></textarea></label>
+          </div>
+          <button class="btn btn-mint send magnetic" type="submit"><span class="send-label">Send request</span><span class="send-bar" aria-hidden="true"><i></i></span></button>
+          <p class="form-status" id="form-status" role="status"></p>
+          <p class="small" id="contact-note"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><span data-name>Intently</span></p>
+    <p class="small">Sample catalogue made up for this page. Fonts: Big Shoulders Display, Familjen Grotesk and Martian Mono (SIL Open Font License).</p>
+  </footer>
+
+  <script>
+    // keep form fields filled across reloads of a hosted preview
+    (function () {
+      var f = document.getElementById("keys-form");
+      if (!f || !window.sessionStorage) return;
+      var key = "intently-form";
+      try { var saved = JSON.parse(sessionStorage.getItem(key) || "{}"); for (var n in saved) if (f.elements[n] && n !== "company_url") f.elements[n].value = saved[n]; } catch (e) {}
+      f.addEventListener("input", function () { var o = {}; Array.prototype.forEach.call(f.elements, function (el) { if (el.name && el.name !== "company_url" && el.name !== "form-name") o[el.name] = el.value; }); try { sessionStorage.setItem(key, JSON.stringify(o)); } catch (e) {} });
+    })();
+  </script>
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
