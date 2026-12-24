@@ -10,6 +10,8 @@ const money = (n) => (n == null ? "" : `Rs ${Math.round(n).toLocaleString("en-PK
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const gsap = reduced ? null : window.gsap;
+if (gsap && window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
+const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 const ASKS = [
   "kala lawn suit 5000 se kam", "eid kurta for men under 10k", "سفید کرتا", "something warm for a winter wedding",
@@ -30,6 +32,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#suggest-list").innerHTML = ASKS.slice(0, 6).map((q) =>
     `<li><button type="button"${rtl(q) ? ' dir="rtl" lang="ur"' : ""}>${esc(q)}</button></li>`).join("");
   wire();
+  drawMotifs();
+  intro();
   try { INDEX = await loadIndex("data/"); }
   catch { $("#shelf-sub").textContent = "The sample store could not be loaded. Please refresh the page."; return; }
   drawBolts();
@@ -67,11 +71,25 @@ function wire() {
     $("#how").hidden = !open;
     $("#how-btn").setAttribute("aria-expanded", open);
     $("#how-btn").textContent = open ? "Hide how it searched" : "How it searched";
-    if (open && gsap) gsap.from("#how .how-col", { y: 14, opacity: 0, duration: 0.35, stagger: 0.06, ease: "power2.out" });
+    if (open && gsap) {
+      gsap.from("#how .how-col", { y: 14, opacity: 0, duration: 0.35, stagger: 0.06, ease: "power2.out" });
+      gsap.from("#how li", { x: -10, opacity: 0, duration: 0.3, stagger: 0.03, delay: 0.15, ease: "power2.out" });
+    }
   });
   for (const id of ["#grid", "#grid-more"]) $(id).addEventListener("click", (e) => {
     const li = e.target.closest("[data-id]"); if (li) openLook(li.dataset.id);
   });
+  if (canHover && !reduced) for (const id of ["#grid", "#grid-more"]) {
+    $(id).addEventListener("pointermove", (e) => {
+      const b = e.target.closest(".card button"); if (!b) return;
+      const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      b.style.setProperty("--rx", `${(-y * 9).toFixed(2)}deg`); b.style.setProperty("--ry", `${(x * 11).toFixed(2)}deg`);
+      b.style.setProperty("--gx", `${((x + 0.5) * 100).toFixed(1)}%`); b.style.setProperty("--gy", `${((y + 0.5) * 100).toFixed(1)}%`);
+    });
+    $(id).addEventListener("pointerout", (e) => {
+      const b = e.target.closest(".card button"); if (b && !b.contains(e.relatedTarget)) { b.style.removeProperty("--rx"); b.style.removeProperty("--ry"); }
+    });
+  }
   $("#look-close").addEventListener("click", () => $("#look").close());
   $("#look").addEventListener("click", (e) => { if (e.target === $("#look")) $("#look").close(); });
 }
@@ -111,6 +129,7 @@ function run(query, { scroll = false } = {}) {
 
   const title = $("#shelf-title");
   title.innerHTML = `Results for <q>${rtl(text) ? `<bdi dir="rtl" lang="ur">${esc(text)}</bdi>` : esc(text)}</q>`;
+  if (gsap) gsap.fromTo(title, { y: 24, opacity: 0, skewY: 3 }, { y: 0, opacity: 1, skewY: 0, duration: 0.6, ease: "power3.out" });
   $("#shelf-sub").textContent = best.length
     ? `${best.length} clear ${best.length === 1 ? "match" : "matches"}`
     : "Nothing in this demo store fits that. Try one of the searches above.";
@@ -149,7 +168,21 @@ function fill(ul, items, key) {
   ul.innerHTML = items.map((p) => `<li class="card" data-id="${esc(p.id)}">` +
     `<button type="button" aria-label="${esc(p.title)}, ${esc(money(p.price))}"><img src="${swatch(p)}" alt="" loading="lazy" width="300" height="400"></button>` +
     `<p class="card-brand">${esc(p.brand)}</p><p class="card-title">${esc(p.title)}</p><p class="card-price">${esc(money(p.price))}</p></li>`).join("");
-  if (gsap && items.length) gsap.from(ul.children, { y: 26, opacity: 0, duration: 0.5, stagger: 0.04, ease: "power3.out", clearProps: "transform,opacity" });
+  reveal(ul.children);
+}
+
+// Cards unroll like cloth as they come into view, a few at a time.
+const seen = reduced || !("IntersectionObserver" in window) ? null : new IntersectionObserver((entries) => {
+  let n = 0;
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    e.target.style.setProperty("--d", `${(n++ % 8) * 70}ms`);
+    e.target.classList.add("in");
+    seen.unobserve(e.target);
+  }
+}, { rootMargin: "0px 0px -6% 0px" });
+function reveal(els) {
+  for (const el of els) { if (seen) { el.classList.add("pre"); seen.observe(el); } }
 }
 
 function toShelf() {
@@ -169,19 +202,34 @@ function openLook(id) {
   $("#look-attrs").innerHTML = [["Colour", a.color], ["Fabric", a.fabric], ["Season", a.season], ["Occasion", a.occasion], ["Section", p.category]]
     .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
   $("#look").showModal();
+  if (gsap) {
+    gsap.fromTo("#look", { y: 40, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" });
+    gsap.fromTo("#look-art svg", { scale: 1.18 }, { scale: 1, duration: 1.2, ease: "power3.out" });
+    gsap.from(".look-info > *", { y: 14, opacity: 0, duration: 0.4, stagger: 0.05, delay: 0.1, ease: "power2.out" });
+  }
 }
 
 // ------------------------------------------------------------ hero fabric
 function drawBolts() {
   const pick = ["ss-001", "ss-004", "ss-003"].map((id) => INDEX.products.find((p) => p.id === id)).filter(Boolean);
-  $("#bolts").innerHTML = pick.map((p, i) => `<div class="bolt b${i}">${swatchSVG(p, 300, 400)}</div>`).join("");
+  $("#bolts").innerHTML = pick.map((p, i) => `<div class="bolt b${i}"><div class="bolt-in">${swatchSVG(p, 300, 400)}<i class="sheen"></i></div></div>`).join("");
   if (!gsap) return;
+  if (window.ScrollTrigger) {
+    // As the hero scrolls away the three pieces fan apart and rise, like cloth thrown open on the counter.
+    const spread = [[-70, -40, -12], [0, -90, 8], [80, -30, 14]];
+    document.querySelectorAll("#bolts .bolt-in").forEach((el, i) => gsap.to(el, {
+      x: spread[i][0], y: spread[i][1], rotate: spread[i][2], ease: "none",
+      scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: 0.6 },
+    }));
+    gsap.to(".hero-copy", { y: -60, opacity: 0.2, ease: "none", scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: 0.6 } });
+  }
   gsap.from("#bolts .bolt", { y: 80, opacity: 0, rotate: (i) => [-14, 10, -4][i], duration: 1.1, stagger: 0.12, ease: "power3.out" });
   document.querySelectorAll("#bolts .bolt").forEach((el, i) =>
     gsap.to(el, { y: i % 2 ? -12 : 10, rotate: `+=${i % 2 ? 2 : -2}`, duration: 3.6 + i * 0.7, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 1.2 }));
   addEventListener("pointermove", (e) => {
     const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-    gsap.to("#bolts", { x: x * 18, y: y * 12, duration: 0.8, ease: "power2.out" });
+    gsap.to("#bolts", { x: x * 18, y: y * 12, rotateY: x * 10, rotateX: -y * 8, duration: 0.8, ease: "power2.out" });
+    gsap.to("#motifs", { x: x * -24, y: y * -16, duration: 1.2, ease: "power2.out" });
   });
 }
 
@@ -212,4 +260,25 @@ function stopPlay() {
   playing = false;
   $("#play").classList.remove("on");
   $("#play").lastChild.textContent = "Watch it search";
+}
+
+// ------------------------------------------------------------ hero intro: words rise into place
+function intro() {
+  const h = $("#hero-title");
+  h.innerHTML = h.textContent.split(" ").map((w) => `<span class="w"><span>${esc(w)}</span></span>`).join(" ");
+  if (!gsap) return;
+  const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+  tl.from(".hero-kicker", { y: 16, opacity: 0, duration: 0.6 })
+    .from("#hero-title .w > span", { yPercent: 115, rotate: 7, duration: 1, stagger: 0.07 }, "-=0.35")
+    .from(".hero-lede", { y: 20, opacity: 0, duration: 0.7 }, "-=0.6")
+    .from("#play", { y: 16, opacity: 0, scale: 0.9, duration: 0.6, ease: "back.out(2)" }, "-=0.45")
+    .from(".asks button", { y: 20, opacity: 0, duration: 0.5, stagger: 0.03 }, "-=0.4");
+}
+
+// ------------------------------------------------------------ hero backdrop: big faint block-print flowers turning slowly
+function drawMotifs() {
+  const petal = (r) => [0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="${-r * 0.5}" rx="${r * 0.2}" ry="${r * 0.4}" transform="rotate(${a})"/>`).join("");
+  const spots = [[8, 16, 90], [30, 78, 60], [52, 8, 46], [70, 64, 120], [90, 20, 70], [20, 48, 36], [82, 88, 50], [46, 92, 80]];
+  $("#motifs").innerHTML = spots.map(([x, y, r], i) =>
+    `<svg class="m m${i % 3}" style="left:${x}%;top:${y}%;width:${r * 2}px;height:${r * 2}px;--t:${40 + i * 9}s" viewBox="${-r} ${-r} ${r * 2} ${r * 2}"><g>${petal(r)}<circle r="${r * 0.16}"/></g></svg>`).join("");
 }

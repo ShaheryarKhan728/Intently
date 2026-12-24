@@ -71,8 +71,39 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 #8ef0c988; } 100% { box-shadow: 0 0 0 12px #8ef0c900; } }
 
 .bolts { position: relative; height: clamp(320px, 42vw, 520px); }
-.bolt { position: absolute; width: clamp(150px, 19vw, 250px); aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; box-shadow: 0 30px 60px #1c152055, 0 2px 0 #ffffff40 inset; }
+.bolts { perspective: 1000px; transform-style: preserve-3d; }
+.bolt { position: absolute; width: clamp(150px, 19vw, 250px); aspect-ratio: 3 / 4; }
+.bolt-in { position: relative; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; box-shadow: 0 30px 60px #1c152055; }
 .bolt svg { display: block; width: 100%; height: 100%; }
+.sheen { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff55 48%, transparent 60%); transform: translateX(-120%); animation: sheen 6s ease-in-out infinite; mix-blend-mode: soft-light; }
+.b1 .sheen { animation-delay: 2s; } .b2 .sheen { animation-delay: 4s; }
+@keyframes sheen { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+
+/* faint flowers turning behind the hero */
+.hero-motifs { position: absolute; inset: -40px; pointer-events: none; }
+.hero-motifs .m { position: absolute; translate: -50% -50%; fill: #fff; opacity: .08; animation: turn var(--t) linear infinite; }
+.hero-motifs .m1 { fill: var(--haldi); opacity: .14; animation-direction: reverse; }
+.hero-motifs .m2 { fill: var(--kohl); opacity: .07; }
+@keyframes turn { to { rotate: 360deg; } }
+.hero h1 .w { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: top; }
+.hero h1 .w > span { display: inline-block; transform-origin: 0 100%; }
+
+/* a printed border band that slides, like the edge of a dupatta */
+.band { height: 34px; background-color: var(--haldi); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='%23de2a6b'%3E%3Ccircle cx='17' cy='17' r='5'/%3E%3Ccircle cx='17' cy='6' r='2.6'/%3E%3Ccircle cx='17' cy='28' r='2.6'/%3E%3Ccircle cx='6' cy='17' r='2.6'/%3E%3Ccircle cx='28' cy='17' r='2.6'/%3E%3C/g%3E%3C/svg%3E"); background-size: 34px 34px; animation: slide 14s linear infinite; border-block: 3px solid var(--kohl); }
+@keyframes slide { to { background-position: 340px 0; } }
+
+/* search box: a turning ring of the store's colours while you type */
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.find { isolation: isolate; }
+.find::before { content: ""; position: absolute; inset: -3px; z-index: -1; border-radius: 99px; background: conic-gradient(from var(--a), var(--rani), var(--haldi), var(--firozi), var(--rani)); opacity: 0; transition: opacity .3s; animation: ring 3s linear infinite; }
+.find:focus-within::before { opacity: 1; }
+.find:focus-within input { border-color: transparent; box-shadow: none; }
+@keyframes ring { to { --a: 360deg; } }
+
+/* header thread that fills as you scroll */
+.top::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 3px; width: 100%; background: linear-gradient(90deg, var(--rani), var(--haldi), var(--firozi)); transform-origin: 0 50%; transform: scaleX(0); }
+@supports (animation-timeline: scroll()) { .top::after { animation: fillbar linear both; animation-timeline: scroll(root); } }
+@keyframes fillbar { to { transform: scaleX(1); } }
 .bolt.b0 { left: 4%; top: 12%; transform: rotate(-9deg); z-index: 1; }
 .bolt.b1 { left: 34%; top: 0; transform: rotate(6deg); z-index: 3; }
 .bolt.b2 { left: 58%; top: 22%; transform: rotate(-3deg); z-index: 2; }
@@ -118,9 +149,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 30px 20px; margin: 0; padding: 0; list-style: none; }
 .grid-small { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-.card button { display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--line); aspect-ratio: 3 / 4; }
-.card img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-.card button:hover img { transform: scale(1.05); }
+.card button { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--line); aspect-ratio: 3 / 4;
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.card button::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), #ffffff59, transparent 55%); opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light; }
+.card button:hover { box-shadow: 0 22px 40px #1c152038; }
+.card button:hover::after { opacity: 1; }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.card button:hover img { transform: scale(1.06); }
+/* reveal: the swatch unrolls from the top, then the words follow */
+.card.pre button { background: transparent; }
+.card.pre img { clip-path: inset(0 0 100% 0); transform: scale(1.25); }
+.card.pre p { opacity: 0; transform: translateY(10px); }
+.card.in button { transition: background .3s var(--d), transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.card.in img { clip-path: inset(0 0 0 0); transform: scale(1); transition: clip-path .9s cubic-bezier(.7,0,.2,1) var(--d), transform 1.3s cubic-bezier(.2,.7,.2,1) var(--d); }
+.card.in p { opacity: 1; transform: none; transition: opacity .5s calc(var(--d) + .35s), transform .5s calc(var(--d) + .35s); }
+.card.in button:hover img { transform: scale(1.06); transition-delay: 0s; }
 .card-brand { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
 .card-title { margin: 2px 0 0; font-weight: 600; line-height: 1.3; }
 .card-price { margin: 4px 0 0; font-weight: 700; color: var(--rani); }
@@ -182,6 +225,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .how-btn { align-self: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-motifs .m, .sheen, .band, .find::before, .top::after { animation: none !important; }
+  .card button { transform: none; }
   .asks-track { animation: none; flex-wrap: wrap; width: auto; padding: 0 16px; }
   .card img, .play { transition: none; }
   .play.on .play-dot { animation: none; }

@@ -40,6 +40,7 @@
 
   <main>
     <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-motifs" id="motifs" aria-hidden="true"></div>
       <div class="hero-copy">
         <p class="hero-kicker">Summer lawn, block printed</p>
         <h1 id="hero-title">Ask for it the way you'd say it</h1>
@@ -52,6 +53,8 @@
     <div class="asks" aria-label="Example searches">
       <div class="asks-track" id="asks"></div>
     </div>
+
+    <div class="band" aria-hidden="true"></div>
 
     <section class="shelf" aria-live="polite">
       <div class="shelf-head" id="shelf-head">
@@ -96,6 +99,7 @@
   </footer>
 
   <script src="../../vendor/gsap.min.js"></script>
+  <script src="../../vendor/ScrollTrigger.min.js"></script>
   <script type="module" src="store.js"></script>
 </body>
 </html>
