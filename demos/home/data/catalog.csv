@@ -1,0 +1,49 @@
+id,title,description,category,product_class,brand,price,color,material,room,size,style
+nk-001,Compact two seat sofa,"A small two seat sofa, or couch, made for studio flats and small apartments. Deep cushions, slim arms and a washable linen cover.",Living / Sofas,Sofas,Nook Studio,749,grey,linen,living room,150 x 82 x 80,scandinavian
+nk-002,Three seat boucle sofa,"A soft, rounded three seat sofa in cream boucle. Cozy and wide enough to stretch out on for a film night.",Living / Sofas,Sofas,Maison Brume,1490,cream,boucle,living room,220 x 92 x 76,modern
+nk-003,Green velvet sofa,A three seat sofa in deep green velvet with oak legs. A statement piece for a family living room.,Living / Sofas,Sofas,Atelier Fen,1290,green,velvet,living room,205 x 90 x 82,mid century
+nk-004,Sofa bed for guests,A two seat sofa that pulls out into a double bed in seconds. Good for a small apartment with overnight guests.,Living / Sofas,Sofa beds,Nook Studio,899,blue,cotton,living room,170 x 88 x 84,modern
+nk-005,Pet friendly corner sofa,"A large corner sofa with a tough, easy to clean performance fabric that resists scratches and pet hair. Made for families with dogs and cats.",Living / Sofas,Sofas,Holm Works,1690,brown,performance fabric,living room,260 x 180 x 80,modern
+nk-006,Reading armchair,"A high back armchair with a soft seat, made for a reading corner. Pair it with a floor lamp.",Living / Armchairs,Armchairs,Atelier Fen,520,beige,linen,living room,78 x 82 x 98,classic
+nk-007,Rattan lounge chair,A light rattan lounge chair with a cushion. Works indoors or on a covered balcony in summer.,Living / Armchairs,Armchairs,Casa Ondo,340,natural,rattan,living room,72 x 76 x 80,boho
+nk-008,Terracotta accent chair,"A small, curved accent chair in a warm terracotta fabric. Fits a bedroom corner or a narrow living room.",Living / Armchairs,Armchairs,Maison Brume,390,orange,wool,living room,64 x 70 x 76,modern
+nk-009,Swivel chair in black leather,A swivel armchair in black leather on a steel base. Turn between the TV and the window.,Living / Armchairs,Armchairs,Holm Works,780,black,leather,living room,80 x 80 x 84,modern
+nk-010,Round oak coffee table,A round coffee table in solid oak with a lower shelf for books and magazines.,Living / Coffee tables,Coffee tables,Nook Studio,289,natural,oak,living room,80 x 80 x 42,scandinavian
+nk-011,Marble coffee table,A low coffee table with a white marble top and a black steel frame.,Living / Coffee tables,Coffee tables,Maison Brume,590,white,marble,living room,110 x 60 x 38,modern
+nk-012,Nesting side tables,Two small walnut side tables that slide one under the other to save space.,Living / Coffee tables,Side tables,Atelier Fen,210,brown,walnut,living room,45 x 45 x 50,mid century
+nk-013,Tall oak bookshelf,"A tall, narrow bookshelf in oak with five shelves. Uses wall height instead of floor space.",Living / Storage,Bookshelves,Nook Studio,320,natural,oak,living room,70 x 30 x 190,scandinavian
+nk-014,Low walnut sideboard,"A long, low sideboard in walnut with sliding doors. Holds a TV, records and everyday clutter.",Living / Storage,Sideboards,Atelier Fen,880,brown,walnut,living room,180 x 42 x 62,mid century
+nk-015,White wall shelf unit,A slim white shelving unit that fits in a hallway or above a desk.,Living / Storage,Bookshelves,Holm Works,149,white,lacquered wood,hallway,80 x 25 x 120,minimal
+nk-016,Extendable dining table,An oak dining table for four that extends to seat eight when friends come over.,Dining / Tables,Dining tables,Nook Studio,690,natural,oak,dining room,140 x 85 x 75,scandinavian
+nk-017,Small round dining table,A round table for two to four people. Perfect for a small kitchen or a balcony corner.,Dining / Tables,Dining tables,Casa Ondo,340,white,lacquered wood,kitchen,90 x 90 x 75,minimal
+nk-018,Walnut dining table for six,A solid walnut dining table that seats six. Built to last for family dinners.,Dining / Tables,Dining tables,Atelier Fen,1450,brown,walnut,dining room,200 x 95 x 75,classic
+nk-019,Oak dining chair,A light oak dining chair with a curved back. Stackable when you need the space.,Dining / Chairs,Dining chairs,Nook Studio,129,natural,oak,dining room,46 x 50 x 80,scandinavian
+nk-020,Black metal cafe chair,"A simple black steel chair, like the ones in a Paris cafe. Works in the kitchen or outdoors.",Dining / Chairs,Dining chairs,Casa Ondo,89,black,steel,kitchen,44 x 48 x 82,industrial
+nk-021,Upholstered dining chair,"A soft dining chair in sage green fabric, comfortable through a long dinner.",Dining / Chairs,Dining chairs,Maison Brume,179,green,cotton,dining room,50 x 56 x 84,modern
+nk-022,Counter stool,A tall oak stool for a kitchen island or breakfast bar.,Dining / Chairs,Stools,Holm Works,110,natural,oak,kitchen,38 x 38 x 65,scandinavian
+nk-023,Double bed with storage,A double bed with drawers underneath for extra storage in a small bedroom.,Bedroom / Beds,Beds,Nook Studio,820,grey,linen,bedroom,150 x 210 x 95,modern
+nk-024,Oak platform bed,A low queen size bed in solid oak with a simple headboard.,Bedroom / Beds,Beds,Atelier Fen,1190,natural,oak,bedroom,170 x 215 x 85,scandinavian
+nk-025,Kids single bed,A single bed for children in white with rounded corners and a low safety rail.,Bedroom / Beds,Beds,Holm Works,390,white,lacquered wood,kids room,100 x 200 x 70,minimal
+nk-026,Velvet headboard bed,"A king size bed with a tall, padded headboard in dusty pink velvet.",Bedroom / Beds,Beds,Maison Brume,1390,pink,velvet,bedroom,190 x 220 x 120,classic
+nk-027,Bedside table with drawer,"A small oak bedside table, or nightstand, with one drawer for a book and glasses.",Bedroom / Storage,Nightstands,Nook Studio,139,natural,oak,bedroom,45 x 38 x 52,scandinavian
+nk-028,Full length mirror,A tall standing mirror with a thin black frame. Makes a small room feel bigger.,Bedroom / Decor,Mirrors,Holm Works,159,black,steel,bedroom,50 x 4 x 170,minimal
+nk-029,Compact desk for home office,A small oak desk that fits in a corner for working from home. Has a drawer for cables.,Work / Desks,Desks,Nook Studio,290,natural,oak,home office,100 x 55 x 75,scandinavian
+nk-030,Standing desk,A height adjustable standing desk with an electric motor and a white top.,Work / Desks,Desks,Holm Works,540,white,steel,home office,140 x 70 x 120,modern
+nk-031,Ergonomic office chair,A comfortable office chair with lumbar support for long working days at home.,Work / Chairs,Office chairs,Holm Works,360,black,mesh,home office,64 x 64 x 110,modern
+nk-032,Wall mounted fold down desk,A desk that folds up flat against the wall when you are done. Made for tiny apartments.,Work / Desks,Desks,Casa Ondo,199,white,lacquered wood,home office,80 x 45 x 75,minimal
+nk-033,Arc floor lamp,"A tall arc floor lamp that reaches over a sofa or reading chair with warm, dimmable light.",Lighting / Floor lamps,Floor lamps,Maison Brume,310,gold,brass,living room,40 x 140 x 190,modern
+nk-034,Linen floor lamp,"A floor lamp with a soft linen shade for gentle, cozy evening light.",Lighting / Floor lamps,Floor lamps,Nook Studio,159,cream,linen,living room,40 x 40 x 155,scandinavian
+nk-035,Mushroom table lamp,"A small table lamp with a rounded glass shade. Soft, warm light for a bedside or a desk.",Lighting / Table lamps,Table lamps,Atelier Fen,95,white,glass,bedroom,25 x 25 x 32,modern
+nk-036,Desk lamp in black steel,An adjustable desk lamp for focused light when working or reading.,Lighting / Table lamps,Table lamps,Holm Works,79,black,steel,home office,18 x 40 x 45,industrial
+nk-037,Paper pendant light,A large round paper pendant lamp that hangs over a dining table and spreads soft light.,Lighting / Pendants,Pendant lamps,Casa Ondo,69,white,paper,dining room,60 x 60 x 60,minimal
+nk-038,Rattan pendant lamp,A woven rattan pendant shade that throws warm patterns on the walls.,Lighting / Pendants,Pendant lamps,Casa Ondo,119,natural,rattan,living room,50 x 50 x 40,boho
+nk-039,Wool rug in sand,A large hand woven wool rug in a warm sand colour. Soft underfoot and quiet in a flat with wooden floors.,Decor / Rugs,Rugs,Atelier Fen,420,beige,wool,living room,200 x 300 x 1,classic
+nk-040,Washable kids rug,A soft blue rug you can put in the washing machine. Made for kids rooms and spills.,Decor / Rugs,Rugs,Holm Works,129,blue,cotton,kids room,120 x 170 x 1,modern
+nk-041,Striped jute rug,A natural jute rug with thin black stripes for a hallway or under a dining table.,Decor / Rugs,Rugs,Casa Ondo,179,natural,jute,hallway,160 x 230 x 1,boho
+nk-042,Large olive tree in a pot,A tall artificial olive tree in a terracotta pot. Greenery with no watering.,Decor / Plants,Plants,Nook Studio,149,green,ceramic,living room,50 x 50 x 150,mediterranean
+nk-043,Snake plant planter,A ceramic planter with a hardy snake plant. Good for low light and easy to care for.,Decor / Plants,Plants,Casa Ondo,49,white,ceramic,bedroom,25 x 25 x 70,minimal
+nk-044,Round wall mirror,A round mirror with a brass frame for a hallway or above a sideboard.,Decor / Mirrors,Mirrors,Maison Brume,189,gold,brass,hallway,80 x 3 x 80,modern
+nk-045,Folding balcony chair,A light folding chair for a small balcony. Weather resistant and easy to store in winter.,Outdoor / Chairs,Outdoor chairs,Casa Ondo,59,green,steel,balcony,45 x 52 x 80,industrial
+nk-046,Teak garden bench,A teak bench for a garden or terrace that ages to a soft silver grey.,Outdoor / Seating,Benches,Atelier Fen,460,brown,teak,garden,140 x 50 x 85,classic
+nk-047,Velvet ottoman,"A round velvet footstool, or pouf, that doubles as extra seating.",Living / Seating,Stools,Maison Brume,149,blue,velvet,living room,50 x 50 x 42,modern
+nk-048,Oak bench for the hallway,"A slim oak bench for putting on shoes by the front door, with a shelf below.",Living / Seating,Benches,Nook Studio,199,natural,oak,hallway,100 x 35 x 46,scandinavian

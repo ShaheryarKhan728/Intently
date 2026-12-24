@@ -99,7 +99,8 @@ function wire() {
   };
   $("#menu-btn").addEventListener("click", () => menu(!$("#top").classList.contains("menu-open")));
   $("#depts").addEventListener("click", (e) => { if (e.target.closest("button")) menu(false); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") menu(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { menu(false); stopPlay(); } });
+  q.addEventListener("pointerdown", stopPlay);
   addEventListener("resize", () => { if (innerWidth > 760) menu(false); });
   $("#look-close").addEventListener("click", () => $("#look").close());
   $("#look").addEventListener("close", () => DRAPE?.hide());
@@ -234,6 +235,8 @@ function openLook(id) {
 }
 
 // ------------------------------------------------------------ "Watch it search": types searches into the box by itself
+// The box leaves its corner and takes the middle of the screen while it types, so the shopper can read
+// every letter, then flies home and the page moves to what it found.
 let playing = false;
 async function play() {
   if (!INDEX) return;
@@ -244,22 +247,67 @@ async function play() {
   for (let n = 0; playing; n++) {
     const text = PLAY[n % PLAY.length];
     setQuery("");
-    run("");
-    await sleep(500);
+    await spotlight(true, `Search ${(n % PLAY.length) + 1} of ${PLAY.length}`);
+    if (!playing) return;
+    await sleep(reduced ? 200 : 350);
     for (const ch of text) {
       if (!playing) return;
-      q.value += ch; $("#clear").hidden = false;
+      q.value += ch; q.scrollLeft = q.scrollWidth; $("#clear").hidden = false;
       await sleep(reduced ? 0 : 55 + Math.random() * 60);
     }
-    run(text, { scroll: n === 0 });
-    await sleep(4200);
+    await sleep(reduced ? 300 : 650);
+    if (!playing) return;
+    await spotlight(false);
+    run(text, { scroll: true });
+    await sleep(4600);
   }
 }
 function stopPlay() {
   if (!playing) return;
   playing = false;
+  spotlight(false);
   $("#play").classList.remove("on");
   $("#play").lastChild.textContent = "Watch it search";
+}
+
+let spotOn = false, hole = null;
+const veil = () => $("#spot-veil") || (() => {
+  const v = document.createElement("div");
+  v.id = "spot-veil"; v.className = "spot-veil";
+  v.innerHTML = `<p class="spot-cap"></p><button type="button" class="spot-stop">Stop</button>`;
+  v.addEventListener("click", stopPlay);
+  $("#top").appendChild(v);
+  return v;
+})();
+// moves the search box between its place and the middle of the screen, measuring both ends (a FLIP)
+function spotlight(on, cap = "") {
+  const box = $("#find"), v = veil();
+  if (on === spotOn) { if (on) v.querySelector(".spot-cap").textContent = cap; return Promise.resolve(); }
+  spotOn = on;
+  const from = box.getBoundingClientRect();
+  if (on) {
+    v.querySelector(".spot-cap").textContent = cap;
+    // keep the header's layout while the box is away
+    if (getComputedStyle(box).position !== "fixed") {
+      hole = document.createElement("div"); hole.className = "find-hole";
+      hole.style.width = from.width + "px"; hole.style.height = from.height + "px";
+      box.before(hole);
+    }
+    box.classList.add("spot");
+  } else {
+    box.classList.remove("spot");
+    hole?.remove(); hole = null;
+  }
+  const to = box.getBoundingClientRect();
+  // a real caret where there's a mouse; on a phone a focus would pull up the keyboard
+  if (on && matchMedia("(pointer: fine)").matches) $("#q").focus({ preventScroll: true }); else $("#q").blur();
+  if (!gsap || reduced) { v.classList.toggle("on", on); return Promise.resolve(); }
+  v.classList.toggle("on", on);
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+  return new Promise((done) => gsap.fromTo(box,
+    { x: dx, y: dy, scaleX: from.width / to.width, scaleY: from.height / to.height },
+    { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: on ? 0.75 : 0.6, ease: on ? "expo.out" : "power3.inOut",
+      clearProps: "transform", onComplete: done }));
 }
 
 

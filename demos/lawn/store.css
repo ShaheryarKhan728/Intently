@@ -57,6 +57,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .find:focus-within .find-icon { stroke: var(--kohl); }
 .find-clear { position: absolute; right: 4px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; font-size: 21px; line-height: 1; color: var(--muted); }
 .find-clear:hover { background: #0000000c; }
+/* "Watch it search": the box takes the middle of the screen while it types */
+.top .find.spot, .top .find.spot:focus-within { position: fixed; left: 50%; top: 44%; right: auto; bottom: auto; z-index: 6; width: min(680px, calc(100vw - 32px)); margin: 0 0 0 calc(min(680px, calc(100vw - 32px)) / -2); color: var(--kohl); transition: none; }
+.top .find.spot input, .top.solid .find.spot input { height: 72px; padding: 0 64px 0 62px; border: 1px solid #fff; background: #fff; color: var(--kohl); font-size: clamp(19px, 2.4vw, 26px); box-shadow: 0 0 0 6px #de2a6b30, 0 40px 90px -20px #1c1520a6; caret-color: var(--rani); }
+.top .find.spot .find-icon { left: 24px; width: 24px; height: 24px; stroke: var(--rani); }
+.find.spot .find-clear { visibility: hidden; }
+.find.spot .suggest { display: none; }
+.find-hole { justify-self: end; }
+.spot-veil { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: #1c1520a8; opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; cursor: pointer; }
+@supports (backdrop-filter: blur(1px)) { .spot-veil { background: #1c152080; backdrop-filter: blur(8px) saturate(1.1); } }
+.spot-veil.on { opacity: 1; visibility: visible; transition: opacity .45s; }
+.spot-cap { position: absolute; left: 0; right: 0; top: calc(44% - 74px); margin: 0; text-align: center; color: #fff; font: 600 12px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; opacity: .82; }
+.spot-stop { position: absolute; left: 50%; top: calc(44% + 70px); translate: -50% 0; height: 40px; padding: 0 20px; border: 1px solid #ffffff66; border-radius: 99px; background: none; color: #fff; font: 600 14px var(--body); cursor: pointer; }
+.spot-stop:hover { background: #ffffff1a; }
 .suggest { position: absolute; top: calc(100% + 8px); left: 0; right: 0; padding: 14px; background: #fff; color: var(--kohl); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 40px #1c152024; }
 .suggest p { margin: 0 0 8px 6px; font-size: 13px; color: var(--muted); }
 .suggest ul { list-style: none; margin: 0; padding: 0; }
