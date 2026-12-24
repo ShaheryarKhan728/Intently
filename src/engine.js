@@ -254,7 +254,9 @@ export function search(index, query, { limit = 12, options = DEFAULT_OPTIONS } =
 export async function loadIndex(base = "data/") {
   const [json, bin] = await Promise.all([
     fetch(base + "demo-index.json").then((r) => r.json()),
-    fetch(base + "demo-svd.bin").then((r) => r.arrayBuffer()),
+    fetch(base + "demo-svd.bin").then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      // Some hosts won't serve a .bin file; a copy as base64 text in demo-svd.b64.json works there.
+      .catch(() => fetch(base + "demo-svd.b64.json").then((r) => r.json()).then((b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer)),
   ]);
   return buildIndex(json, bin);
 }
