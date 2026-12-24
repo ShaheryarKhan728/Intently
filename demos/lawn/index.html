@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Chhaap, a demo store searched by Intently</title>
   <meta name="claude:search" content="A demo clothing store selling block-printed lawn suits, kurtas and shawls, with a search box that understands English, Roman Urdu and Urdu. Type how you would ask in a shop and it reads the colour, budget and kind of item. Pink and black storefront, Pakistani fashion shop.">
   <meta name="description" content="A demo store for Intently: search a sample of 48 Pakistani clothing items in English, Roman Urdu or Urdu.">
@@ -12,19 +12,15 @@
   <script type="importmap">{ "imports": { "three": "../../vendor/three.js", "stemmer": "../../vendor/stemmer.js" } }</script>
 </head>
 <body>
-  <div class="ribbon">
-    <p>This is a demo store. Its search is <a href="../../index.html#anything">Intently</a>.</p>
-    <a class="ribbon-back" href="../../index.html#anything">Back to Intently</a>
-  </div>
-
-  <header class="top">
-    <a class="logo" href="#" id="home-link" aria-label="Chhaap, home">Chhaap</a>
+  <header class="top" id="top">
+    <a class="logo" href="#" id="home-link" aria-label="Chhaap, a demo store, home">Chhaap<sup>demo</sup></a>
     <nav class="depts" id="depts" aria-label="Departments">
       <button type="button" data-dept="">All</button>
       <button type="button" data-dept="Women">Women</button>
       <button type="button" data-dept="Men">Men</button>
       <button type="button" data-dept="Kids">Kids</button>
       <button type="button" data-dept="Home">Home</button>
+      <p class="menu-note">Chhaap is a demo store. Its search is Intently. <a href="../../index.html#anything">Back to Intently</a></p>
     </nav>
     <form class="find" id="find" role="search" autocomplete="off">
       <label class="sr" for="q">Search the store</label>
@@ -36,6 +32,8 @@
         <ul id="suggest-list"></ul>
       </div>
     </form>
+    <a class="back" href="../../index.html#anything">Intently <span aria-hidden="true">↗</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="depts"><span>Menu</span><i aria-hidden="true"></i></button>
   </header>
 
   <main>
@@ -77,11 +75,26 @@
         <div class="how-col how-merged"><h3>What you see</h3><p>Both lists, merged</p><ol id="how-merged"></ol></div>
         <div class="how-col"><h3>Meaning search</h3><p>Finds the idea</p><ol id="how-vec"></ol></div>
       </div>
-      <ul class="grid" id="grid"></ul>
-      <div class="more" id="more" hidden>
-        <h3>You might also like</h3>
-        <ul class="grid grid-small" id="grid-more"></ul>
+      <div class="runway" id="runway" tabindex="0" aria-label="The pieces, one at a time. Use the left and right arrow keys to walk through them, and Enter to open one.">
+        <div class="rw-stage">
+          <svg class="rw-rope" aria-hidden="true"><path d=""/></svg>
+          <div class="rw-line"></div>
+          <div class="rw-ring" aria-hidden="true"><span>Drag</span></div>
+        </div>
+        <div class="rw-info" aria-live="polite">
+          <p class="rw-count"><span class="rw-win" aria-hidden="true"><span class="rw-roll" id="rw-roll"></span></span><span class="rw-of" id="rw-of"></span></p>
+          <p class="rw-brand" id="rw-brand"></p>
+          <h3 class="rw-name" id="rw-name"></h3>
+          <p class="rw-price" id="rw-price"></p>
+          <p class="rw-attrs" id="rw-attrs"></p>
+          <div class="rw-act">
+            <button type="button" class="rw-open" id="rw-open">Open this piece</button>
+            <button type="button" class="rw-step" id="rw-prev" aria-label="Previous piece"><span aria-hidden="true">←</span></button>
+            <button type="button" class="rw-step" id="rw-next" aria-label="Next piece"><span aria-hidden="true">→</span></button>
+          </div>
+        </div>
       </div>
+      <div class="strip" id="strip"></div>
     </section>
   </main>
 

@@ -1,6 +1,5 @@
 // Two small cloth scenes built on cloth.js:
 //   drape(): the quick look. The piece drops onto a wooden rod and settles; you can grab it, swing it, blow on it with the cursor.
-//   cardCloth(): on a computer, the product card under the cursor becomes cloth hanging from its top edge and moves with your hand.
 import * as T from "three";
 import { Cloth, clothCanvas, breeze } from "./cloth.js";
 import { swatchImage } from "./pattern.js";
@@ -18,7 +17,7 @@ export function drape(canvas, { reduced }) {
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 30);
   camera.position.set(0, 0, 4.4);
   const key = new T.DirectionalLight(0xfff1dc, 2.6); key.position.set(-2, 3, 3); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
   Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 });
   scene.add(key, new T.HemisphereLight(0xffffff, 0xe7c9b0, 1.3));
   const back = new T.Mesh(new T.PlaneGeometry(12, 12), new T.ShadowMaterial({ opacity: 0.16 }));
@@ -102,8 +101,8 @@ export function drape(canvas, { reduced }) {
       if (mesh) { scene.remove(mesh); mesh.material.map.dispose(); mesh.material.dispose(); }
       cloth = new Cloth({ w: W, h: H, nx: NX, ny: NY, origin: [-W / 2, 1.0, 0], pins: [0, NX] });
       cloth.gravity = -9.8 * 0.5;
-      // start bunched up high, so it falls open
-      for (let q = 0; q < cloth.n; q++) { const k = q * 3; cloth.pos[k + 1] = 1.0 + (cloth.pos[k + 1] - 1.0) * 0.18; cloth.pos[k + 2] = (Math.random() - 0.5) * 0.05; }
+      // it starts hanging above the frame and comes down with its pegs, so the hem trails and swings as it lands
+      for (let q = 0; q < cloth.n; q++) cloth.pos[q * 3 + 2] = Math.sin(q * 1.7) * 0.004;
       cloth.prev.set(cloth.pos);
       cloth.shift(0, 1.6, 0);
       const tex = new T.CanvasTexture(clothCanvas(img, 768, 1024)); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -115,120 +114,5 @@ export function drape(canvas, { reduced }) {
       running = true; last = performance.now(); raf = requestAnimationFrame(frame);
     },
     hide() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; up(); },
-  };
-}
-
-// ---------------------------------------------------------------- the card under the cursor
-// One shared canvas is laid over whichever card the pointer is on. The card's print becomes cloth pinned along its top edge.
-// At rest it is drawn flat and lit evenly, so it looks exactly like the picture underneath; only your hand makes it move.
-export function cardCloth({ reduced }) {
-  if (reduced || !matchMedia("(hover: hover) and (pointer: fine)").matches) return null;
-  const canvas = document.createElement("canvas");
-  canvas.className = "card-cloth";
-  canvas.setAttribute("aria-hidden", "true");
-  document.body.appendChild(canvas);
-  let renderer;
-  try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: false }); } catch { canvas.remove(); return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.outputColorSpace = T.LinearSRGBColorSpace;
-  const scene = new T.Scene();
-  const PAD = 0.18;                       // room around the card for the cloth to move into
-  const camera = new T.OrthographicCamera(-0.5 - PAD, 0.5 + PAD, 0.5 + PAD, -0.5 - PAD, -10, 10);
-  const mat = new T.ShaderMaterial({
-    side: T.DoubleSide, transparent: true,
-    uniforms: { map: { value: null }, aspect: { value: 0.75 }, light: { value: new T.Vector3(-0.35, 0.45, 1).normalize() } },
-    vertexShader: `varying vec2 vUv; varying vec3 vN; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `uniform sampler2D map; uniform vec3 light; varying vec2 vUv; varying vec3 vN;
-      void main(){ vec3 n = normalize(vN); if(!gl_FrontFacing) n=-n;
-        vec4 c = texture2D(map, vUv);
-        float d = dot(n, light), flat = dot(vec3(0.,0.,1.), light);
-        float shade = 1.0 + (d - flat) * 1.25;
-        float sheen = pow(max(0.0, dot(reflect(-light, n), vec3(0.,0.,1.))), 18.0) * 0.18 * (1.0 - n.z);
-        gl_FragColor = vec4(c.rgb * shade + sheen, c.a); }`,
-  });
-  let cloth = null, mesh = null, el = null, img = null, raf = 0, last = 0, acc = 0, t = 0, energy = 0, rect = null, aspect = 0.75;
-  const ptr = { x: 0, y: 0, vx: 0, vy: 0, lx: 0, ly: 0, lt: 0, on: false };
-  const NX = 12, NY = 16, STEP = 1 / 120, wind = [0, 0, 0];
-
-  function build(h) {
-    if (mesh) scene.remove(mesh);
-    cloth = new Cloth({ w: 1, h, nx: NX, ny: NY, origin: [-0.5, h / 2, 0], pins: Array.from({ length: NX + 1 }, (_, i) => i) });
-    cloth.gravity = -9.8 * 0.35; cloth.damp = 0.975;
-    mesh = new T.Mesh(cloth.geometry, mat); mesh.frustumCulled = false; scene.add(mesh);
-  }
-  function fit() {
-    rect = el.getBoundingClientRect();
-    const pw = rect.width * (1 + PAD * 2), ph = rect.height + rect.width * PAD * 2;
-    canvas.style.left = `${rect.left - rect.width * PAD}px`; canvas.style.top = `${rect.top - (rect.width * PAD)}px`;
-    canvas.style.width = `${pw}px`; canvas.style.height = `${ph}px`;
-    renderer.setSize(pw, ph, false);
-    const hh = 0.5 / aspect;
-    Object.assign(camera, { left: -0.5 - PAD, right: 0.5 + PAD, top: hh + PAD, bottom: -hh - PAD });
-    camera.updateProjectionMatrix();
-  }
-  function frame(now) {
-    raf = 0;
-    if (!el) return;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; acc += dt;
-    fit();
-    let n = 0;
-    while (acc >= STEP && n < 6) {
-      t += STEP;
-      if (ptr.on) {
-        const x = (ptr.x - rect.left) / rect.width - 0.5, y = (0.5 - (ptr.y - rect.top) / rect.height) / aspect;
-        const sp = Math.min(2.5, Math.hypot(ptr.vx, ptr.vy));
-        cloth.gust(x, y, 0, 0.32, ptr.vx * 6, -ptr.vy * 5, -sp * 9);
-        ptr.vx *= 0.88; ptr.vy *= 0.88;
-      }
-      wind[0] = 0; wind[2] = 0;
-      cloth.step(STEP, wind);
-      acc -= STEP; n++;
-    }
-    if (n === 6) acc = 0;
-    cloth.sync();
-    renderer.render(scene, camera);
-    // measure how far from flat it is; hand back to the picture once it has settled
-    let e = 0; for (let q = 0; q < cloth.n; q++) e += Math.abs(cloth.pos[q * 3 + 2]);
-    energy = e / cloth.n;
-    if (!ptr.on && energy < 0.0015) { release(); return; }
-    raf = requestAnimationFrame(frame);
-  }
-  function release() {
-    if (img) img.style.visibility = "";
-    canvas.style.opacity = "0";
-    el = null; img = null;
-  }
-  async function attach(button) {
-    if (el === button) return;
-    if (el) release();
-    const im = button.querySelector("img"); if (!im || !im.complete) return;
-    el = button; img = im;
-    aspect = button.clientWidth / button.clientHeight;
-    build(1 / aspect);
-    // redraw the print at screen resolution so the cloth is as sharp as the picture it replaces
-    const dpr = Math.min(devicePixelRatio, 2), cv = document.createElement("canvas");
-    cv.width = Math.round(button.clientWidth * dpr); cv.height = Math.round(button.clientHeight * dpr);
-    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-    const tex = new T.CanvasTexture(cv); tex.colorSpace = T.NoColorSpace; tex.minFilter = T.LinearFilter; tex.generateMipmaps = false;
-    if (mat.uniforms.map.value) mat.uniforms.map.value.dispose();
-    mat.uniforms.map.value = tex;
-    fit();
-    renderer.render(scene, camera);
-    canvas.style.opacity = "1";
-    img.style.visibility = "hidden";
-    last = performance.now();
-    if (!raf) raf = requestAnimationFrame(frame);
-  }
-
-  return {
-    move(e, button) {
-      const now = performance.now(), dt = Math.max(8, now - ptr.lt);
-      ptr.vx = (e.clientX - ptr.lx) / dt; ptr.vy = (e.clientY - ptr.ly) / dt; ptr.lx = e.clientX; ptr.ly = e.clientY; ptr.lt = now;
-      ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true;
-      if (button && Math.hypot(ptr.vx, ptr.vy) > 0.02) attach(button);
-      if (el && !raf) { last = now; raf = requestAnimationFrame(frame); }
-    },
-    leave() { ptr.on = false; },
-    drop() { ptr.on = false; if (el) release(); },
   };
 }

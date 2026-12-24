@@ -2,6 +2,7 @@
 // The search runs in the browser on a 48-item sample (data/), with the same engine as the Intently site.
 import { loadIndex, search } from "../../src/engine.js";
 import { swatchSVG, swatchURL } from "./pattern.js";
+import { runway } from "./runway.js";
 
 // The 3D pieces load on their own, so the shop and its search work even where WebGL does not.
 const three = import("./courtyard.js").catch((e) => { console.warn("3D unavailable:", e?.message || e); return null; });
@@ -25,7 +26,7 @@ const ASKS = [
 const PLAY = ["kala lawn suit 5000 se kam", "something warm for a winter wedding", "eid kurta for men under 10k", "سفید کرتا"];
 const STRONG = 0.7;       // share of the top score a result needs to count as a clear match
 
-let INDEX = null, CC = null, DRAPE = null, YARD = null;
+let INDEX = null, DRAPE = null, YARD = null, RW = null, SHOWN = [];
 const art = new Map();
 const swatch = (p) => { if (!art.has(p.id)) art.set(p.id, swatchURL(p, 300, 400)); return art.get(p.id); };
 
@@ -81,18 +82,25 @@ function wire() {
       gsap.from("#how li", { x: -10, opacity: 0, duration: 0.3, stagger: 0.03, delay: 0.15, ease: "power2.out" });
     }
   });
-  for (const id of ["#grid", "#grid-more"]) $(id).addEventListener("click", (e) => {
-    const li = e.target.closest("[data-id]"); if (li) openLook(li.dataset.id);
+  RW = runway($("#runway"), { reduced, onOpen: (p) => openLook(p.id), onChange: front });
+  $("#rw-open").addEventListener("click", () => SHOWN[RW.index] && openLook(SHOWN[RW.index].id));
+  $("#rw-prev").addEventListener("click", () => RW.prev());
+  $("#rw-next").addEventListener("click", () => RW.next());
+  $("#strip").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-id]"); if (!b) return;
+    if (b.dataset.n != null) RW.go(+b.dataset.n); else openLook(b.dataset.id);
   });
-  cloths.then((m) => {
-    const cc = m?.cardCloth({ reduced });
-    if (!cc) return;
-    CC = cc;
-    for (const id of ["#grid", "#grid-more"]) {
-      $(id).addEventListener("pointermove", (e) => cc.move(e, e.target.closest(".card.done button")));
-      $(id).addEventListener("pointerleave", () => cc.leave());
-    }
-  });
+  // on a phone the departments open as a sheet
+  const menu = (open) => {
+    $("#top").classList.toggle("menu-open", open);
+    $("#menu-btn").setAttribute("aria-expanded", open);
+    $("#menu-btn span").textContent = open ? "Close" : "Menu";
+    document.documentElement.classList.toggle("locked", open);
+  };
+  $("#menu-btn").addEventListener("click", () => menu(!$("#top").classList.contains("menu-open")));
+  $("#depts").addEventListener("click", (e) => { if (e.target.closest("button")) menu(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") menu(false); });
+  addEventListener("resize", () => { if (innerWidth > 760) menu(false); });
   $("#look-close").addEventListener("click", () => $("#look").close());
   $("#look").addEventListener("close", () => DRAPE?.hide());
   $("#look").addEventListener("click", (e) => { if (e.target === $("#look")) $("#look").close(); });
@@ -108,8 +116,8 @@ function browse(dept, { scroll = false } = {}) {
   const items = INDEX.products.filter((p) => !dept || p.category.startsWith(dept + " /"));
   $("#shelf-title").textContent = dept ? dept : "New in";
   $("#shelf-sub").textContent = dept ? `${items.length} ${items.length === 1 ? "piece" : "pieces"}` : "48 pieces, from everyday lawn to bridal";
-  $("#read").hidden = true; $("#how").hidden = true; $("#more").hidden = true;
-  fill($("#grid"), items, "browse:" + dept);
+  $("#read").hidden = true; $("#how").hidden = true;
+  show(items, [], "browse:" + dept);
   if (scroll) toShelf();
 }
 
@@ -150,9 +158,7 @@ function run(query, { scroll = false } = {}) {
   const list = (ids, el) => { $(el).innerHTML = ids.slice(0, 5).map((id) => `<li>${esc(byId.get(id)?.title)}</li>`).join("") || "<li class=\"none\">No hits</li>"; };
   list(res.keyword, "#how-kw"); list(res.meaning, "#how-vec"); list(best.map((r) => r.id), "#how-merged");
 
-  fill($("#grid"), best, "q:" + text);
-  $("#more").hidden = !rest.length || !best.length;
-  if (rest.length) fill($("#grid-more"), rest, "more:" + text);
+  show(best, best.length ? rest : [], "q:" + text);
   if (scroll) toShelf();
 }
 
@@ -169,53 +175,35 @@ function readChips(f) {
   return out;
 }
 
-function fill(ul, items, key) {
-  if (ul.dataset.key === key) return;
-  ul.dataset.key = key;
-  CC?.drop();
-  ul.innerHTML = items.map((p, i) => `<li class="card" data-id="${esc(p.id)}" style="--w:${(0.75 + ((i * 7) % 5) * 0.12).toFixed(2)}">` +
-    `<button type="button" aria-label="${esc(p.title)}, ${esc(money(p.price))}"><span class="print"><img src="${swatch(p)}" alt="" width="300" height="400"></span>` +
-    `<span class="block" aria-hidden="true"><img src="${swatch(p)}" alt=""><i></i></span></button>` +
-    `<p class="card-brand">${esc(p.brand)}</p><p class="card-title">${esc(p.title)}</p><p class="card-price">${esc(money(p.price))}</p></li>`).join("");
-  stampSeq = 0; firstThud = navigator.userActivation ? navigator.userActivation.isActive : false;
-  reveal(ul.children);
+// The pieces hang in the lookbook; under it, a strip of every piece to jump to, then the near misses.
+let shownKey = "";
+function show(items, also, key) {
+  if (shownKey === key) return;
+  shownKey = key; SHOWN = items;
+  $("#runway").hidden = !items.length;
+  $("#rw-roll").innerHTML = items.map((_, i) => `<b>${String(i + 1).padStart(2, "0")}</b>`).join("");
+  $("#rw-of").textContent = `/ ${String(items.length).padStart(2, "0")}`;
+  const thumb = (p, n) => `<button type="button" class="st" data-id="${esc(p.id)}"${n != null ? ` data-n="${n}"` : ""} aria-label="${esc(p.title)}, ${esc(money(p.price))}">` +
+    `<img src="${swatch(p)}" alt="" width="60" height="80" loading="lazy"><span>${n != null ? String(n + 1).padStart(2, "0") : ""}</span></button>`;
+  $("#strip").innerHTML = items.map((p, i) => thumb(p, i)).join("") +
+    (also.length ? `<p class="st-gap">You might also like</p>` + also.map((p) => thumb(p)).join("") : "");
+  $("#strip").hidden = items.length < 2 && !also.length;
+  if (items.length) RW.set(items, swatch);
 }
-
-// Search prints its results. A carved wooden block comes down onto plain cloth, presses, lifts, and the print is left behind,
-// one card after another, the way a block printer works along a length of fabric.
-let stampSeq = 0, firstThud = false;
-const seen = reduced || !("IntersectionObserver" in window) ? null : new IntersectionObserver((entries) => {
-  const batch = entries.filter((e) => e.isIntersecting).map((e) => e.target)
-    .sort((a, b) => [...a.parentNode.children].indexOf(a) - [...b.parentNode.children].indexOf(b));
-  batch.forEach((el, n) => { seen.unobserve(el); stamp(el, n * 110); });
-}, { rootMargin: "0px 0px -8% 0px" });
-function reveal(els) {
-  for (const el of els) { if (seen) { el.classList.add("pre"); seen.observe(el); } else el.classList.add("done"); }
-}
-function stamp(li, delay) {
-  const block = li.querySelector(".block"), print = li.querySelector(".print img");
-  const tilt = (Math.random() - 0.5) * 10;
-  const T = 640;
-  block.animate([
-    { opacity: 0, transform: `translate3d(0,-26%,0) scale(1.32) rotate(${tilt}deg)`, boxShadow: "0 60px 50px -10px #1c152044" },
-    { opacity: 1, transform: `translate3d(0,-4%,0) scale(1.06) rotate(${tilt * 0.3}deg)`, offset: 0.42, boxShadow: "0 26px 30px -8px #1c152055" },
-    { opacity: 1, transform: "translate3d(0,0,0) scale(0.985) rotate(0deg)", offset: 0.58, boxShadow: "0 2px 4px #1c152066" },
-    { opacity: 1, transform: "translate3d(0,0,0) scale(0.985) rotate(0deg)", offset: 0.66, boxShadow: "0 2px 4px #1c152066" },
-    { opacity: 0, transform: `translate3d(0,-18%,0) scale(1.2) rotate(${-tilt * 0.4}deg)`, boxShadow: "0 50px 40px -10px #1c152022" },
-  ], { duration: T, delay, easing: "cubic-bezier(.5,0,.3,1)", fill: "both" });
-  // the ink soaks in where the block touched
-  print.animate([
-    { opacity: 0, filter: "blur(3px) saturate(1.8) contrast(1.2)", transform: "scale(1.015)", "--ink": "0%" },
-    { opacity: 1, filter: "blur(1.2px) saturate(1.5) contrast(1.1)", transform: "scale(1)", "--ink": "70%", offset: 0.35 },
-    { opacity: 1, filter: "blur(0) saturate(1) contrast(1)", transform: "scale(1)", "--ink": "160%" },
-  ], { duration: 700, delay: delay + T * 0.56, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" });
-  li.animate([{ transform: "translateY(0)" }, { transform: "translateY(2px)", offset: 0.4 }, { transform: "translateY(0)" }],
-    { duration: 220, delay: delay + T * 0.55, easing: "ease-out" });
-  setTimeout(() => {
-    li.classList.add("done");
-    if (firstThud && stampSeq++ === 0) navigator.vibrate?.(9);
-  }, delay + T * 0.58);
-  setTimeout(() => li.classList.add("lifted"), delay + T + 720);
+// the panel beside the lookbook follows the piece at the front
+function front(p, i, n) {
+  const a = p.attributes || {};
+  const info = $(".rw-info");
+  $("#rw-brand").textContent = p.brand;
+  $("#rw-name").textContent = p.title;
+  $("#rw-price").textContent = money(p.price);
+  $("#rw-attrs").textContent = [a.fabric, a.season, a.occasion].filter(Boolean).join(" · ");
+  $("#rw-prev").disabled = i === 0; $("#rw-next").disabled = i === n - 1;
+  if (!reduced) for (const el of info.querySelectorAll(".rw-brand, .rw-name, .rw-price, .rw-attrs"))
+    el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" });
+  const strip = $("#strip"), cur = strip.querySelector(`[data-n="${i}"]`);
+  strip.querySelectorAll(".st.on").forEach((b) => b.classList.remove("on"));
+  if (cur) { cur.classList.add("on"); const r = cur.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2; strip.scrollTo({ left: r, behavior: reduced ? "auto" : "smooth" }); }
 }
 
 function toShelf() {
@@ -314,6 +302,7 @@ function onScroll() {
   $("#stage").style.setProperty("--p", p.toFixed(3));
   $("#stage").classList.toggle("opened", p > 0.62);
   YARD?.setOpen(p);
+  $("#top").classList.toggle("solid", r.bottom < 72);
   printBand();
   tick();
 }

@@ -186,7 +186,7 @@ export async function courtyard({ canvas, host, products, onOpen, onTouch, reduc
     camera.lookAt(0, 0.15 + o * 0.2, 0);
     // pegs slide apart along their rope
     for (const p of pieces) {
-      const slide = p.dir * o * (p.rope === ROPES[1] ? 2.4 : 1.4) * (0.6 + Math.abs(p.cx - (phone ? 0 : 0.8)) * 0.25);
+      const slide = p.dir * o * (p.rope === ROPES[1] ? 2.4 : 1.4) * (0.6 + Math.abs(p.cx - (phone ? 0 : 0.8)) * 0.25) * (phone ? 1.9 : 1);
       const cx = p.cx + slide;
       const x0 = cx - p.w / 2, x1 = cx + p.w / 2;
       p.cloth.pin(0, x0, ropeY(p.rope, x0), p.rope.z);
