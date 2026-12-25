@@ -10,6 +10,9 @@ export {
   ShaderMaterial, OrthographicCamera, LinearSRGBColorSpace, NoColorSpace, LinearFilter, RepeatWrapping,
   // the Nook demo's furniture
   TorusGeometry, IcosahedronGeometry, Box3, MeshLambertMaterial,
+  // Nook's realistic room: daylight from a scanned sky, soft shadows, window light and ambient occlusion
+  AgXToneMapping, VSMShadowMap, HalfFloatType, TextureLoader, EquirectangularReflectionMapping, RectAreaLight,
+  ShapeGeometry, LinearMipmapLinearFilter, Matrix4, Quaternion, Euler, InstancedMesh, Object3D, FogExp2,
 } from "three";
 export { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 export { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";

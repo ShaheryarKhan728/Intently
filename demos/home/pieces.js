@@ -8,18 +8,49 @@ const COLOR = {
   grey: "#9c9b97", cream: "#ebe3d3", green: "#4c6b55", blue: "#41597d", brown: "#7a5238", beige: "#cdb89b",
   natural: "#c9a06a", orange: "#c4653f", black: "#262626", white: "#f0eee9", pink: "#d6a3a0", gold: "#c9a24f",
 };
+const ACCENT = { grey: "#c96f4a", cream: "#4c6b55", green: "#e8dcc6", blue: "#e5d2b0", brown: "#e8dcc6", beige: "#41597d", natural: "#e8dcc6", orange: "#e8dcc6", black: "#c9a24f", white: "#9b8a72", pink: "#f3ece3" };
 const SOFT = new Set(["linen", "boucle", "velvet", "cotton", "wool", "performance fabric", "leather", "mesh"]);
 
+import { normal, grain, marble, rugTex } from "./tex.js";
+
+// ------------------------------------------------------------------ materials that behave like the real thing
+// Each surface gets physically based settings: fabrics have sheen and a weave, wood has grain, metal reflects
+// the room, leather has a soft clear coat. Normal maps are real CC0 scans, so light catches the texture.
 const mats = new Map();
-function mat(color, { rough = 0.8, metal = 0, emissive = null, ei = 0, side } = {}) {
-  const key = [color, rough, metal, emissive, ei, side].join();
-  if (!mats.has(key)) {
-    const m = new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-    if (emissive) { m.emissive = new T.Color(emissive); m.emissiveIntensity = ei; }
-    if (side) m.side = side;
-    mats.set(key, m);
+const SURF = {
+  linen: { n: "n0004", rep: 5, ns: 0.55, rough: 0.92, sheen: 0.55, sr: 0.8 },
+  cotton: { n: "n0021", rep: 6, ns: 0.5, rough: 0.9, sheen: 0.5, sr: 0.8 },
+  wool: { n: "n0018", rep: 5, ns: 0.7, rough: 0.95, sheen: 0.6, sr: 0.85 },
+  "performance fabric": { n: "n0018", rep: 7, ns: 0.45, rough: 0.9, sheen: 0.45, sr: 0.75 },
+  boucle: { n: "n0027", rep: 7, ns: 1.3, rough: 0.98, sheen: 0.7, sr: 0.9 },
+  velvet: { n: "n0021", rep: 4, ns: 0.18, rough: 0.62, sheen: 1, sr: 0.32 },
+  mesh: { n: "n0018", rep: 9, ns: 0.6, rough: 0.85, sheen: 0.2, sr: 0.7 },
+  leather: { n: "n0015", rep: 3, ns: 0.45, rough: 0.48, clear: 0.25 },
+  rattan: { n: "n0016", rep: 5, ns: 1.1, rough: 0.9 },
+};
+function mat(color, { rough = 0.8, metal = 0, emissive = null, ei = 0, side, kind = "" } = {}) {
+  const key = [color, rough, metal, emissive, ei, side, kind].join();
+  if (mats.has(key)) return mats.get(key);
+  const sf = SURF[kind];
+  let m;
+  if (sf) {
+    const c = new T.Color(color);
+    m = new T.MeshPhysicalMaterial({ color: c, roughness: sf.rough, normalMap: normal(sf.n, sf.rep), normalScale: new T.Vector2(sf.ns, sf.ns) });
+    if (sf.sheen) { m.sheen = sf.sheen; m.sheenRoughness = sf.sr; m.sheenColor = c.clone().offsetHSL(0, -0.05, 0.18); }
+    if (sf.clear) { m.clearcoat = sf.clear; m.clearcoatRoughness = 0.55; }
+  } else if (kind === "wood" || kind === "lacquer") {
+    m = new T.MeshPhysicalMaterial({ map: grain(color), roughness: kind === "lacquer" ? 0.32 : 0.58, normalMap: normal("n0019", 2), normalScale: new T.Vector2(0.25, 0.25), clearcoat: kind === "lacquer" ? 0.6 : 0.08, clearcoatRoughness: 0.4 });
+  } else if (kind === "marble") {
+    m = new T.MeshPhysicalMaterial({ map: marble(), roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.15 });
+  } else if (kind === "ceramic") {
+    m = new T.MeshPhysicalMaterial({ color, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2, normalMap: normal("n0006", 2), normalScale: new T.Vector2(0.15, 0.15) });
+  } else {
+    m = new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
   }
-  return mats.get(key);
+  if (emissive) { m.emissive = new T.Color(emissive); m.emissiveIntensity = ei; }
+  if (side) m.side = side;
+  mats.set(key, m);
+  return m;
 }
 
 export function size(p) {
@@ -27,25 +58,70 @@ export function size(p) {
   return { w: (n[0] || 60) / 100, d: (n[1] || 60) / 100, h: (n[2] || 60) / 100 };
 }
 
-// the look of a product: its main surface, its frame (legs, top) and how shiny it is
+// the look of a product: its main surface, its frame (legs, top) and how it feels
 export function look(p) {
   const material = p.attributes?.material || "", color = p.attributes?.color || p.colors?.[0] || "grey";
   const wood = WOOD[material];
   const main = wood || COLOR[color] || "#999";
   const soft = SOFT.has(material);
   const metal = material === "steel" || material === "brass";
-  const frame = color === "black" || material === "steel" ? "#232323" : material === "brass" || color === "gold" ? "#c9a24f" : wood || (soft ? "#b48b5d" : main);
-  return {
-    main: mat(main, { rough: material === "velvet" ? 0.55 : material === "leather" ? 0.45 : material === "marble" ? 0.25 : material === "lacquered wood" ? 0.35 : metal ? 0.35 : 0.85, metal: metal ? 0.85 : 0 }),
-    frame: mat(frame, { rough: frame === "#232323" || frame === "#c9a24f" ? 0.35 : 0.7, metal: frame === "#232323" || frame === "#c9a24f" ? 0.8 : 0 }),
-    hex: main, soft, material, color,
-  };
+  const kind = SURF[material] ? material : wood ? "wood" : material === "lacquered wood" ? "lacquer" : material === "marble" ? "marble" : material === "ceramic" ? "ceramic" : "";
+  const dark = color === "black" || material === "steel", brass = material === "brass" || color === "gold";
+  const frameHex = dark ? "#1e1e1e" : brass ? "#b8913f" : wood || (soft ? "#9a7650" : main);
+  const mainM = metal ? mat(material === "brass" ? "#b8913f" : main, { rough: 0.28, metal: 1 }) : mat(main, { rough: 0.8, kind });
+  const frame = dark || brass ? mat(frameHex, { rough: brass ? 0.26 : 0.4, metal: 1 }) : mat(frameHex, { kind: "wood" });
+  return { main: mainM, frame, hex: main, soft, material, color, kind };
 }
 
-const rbox = (w, h, d, r, m) => { const g = new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)); return new T.Mesh(g, m); };
+const rbox = (w, h, d, r, m) => { const g = new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2.01, h / 2.01, d / 2.01)); return new T.Mesh(g, m); };
+// an upholstered cushion: rounded, then filled so the top domes, the sides bulge and the middle sags a touch,
+// the way a stuffed cushion does. `face` says which way is up for the dome: "y" for seats, "z" for backs.
+const geoCache = new Map();
+function cushion(w, h, d, r, m, { puff = 0.35, face = "y", seed = 0 } = {}) {
+  const key = [w, h, d, r, puff, face, seed].map((v) => (typeof v === "number" ? v.toFixed(3) : v)).join();
+  let g = geoCache.get(key);
+  if (!g) {
+    g = new RoundedBoxGeometry(w, h, d, 7, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+    const pos = g.attributes.position, hw = w / 2, hh = h / 2, hd = d / 2;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const u = x / hw, v = y / hh, q = z / hd;
+      if (face === "y") {
+        const dome = (1 - u * u * u * u) * (1 - q * q * q * q);
+        if (y > 0) y += puff * h * 0.45 * dome * Math.min(1, v * 1.4);
+        const bulge = (1 - v * v) * 0.06 * h;
+        x += Math.sign(x) * bulge * (1 - q * q); z += Math.sign(z) * bulge * (1 - u * u);
+        y -= 0.012 * h * Math.sin((u + seed) * 3.1) * (y > 0 ? 1 : 0);
+      } else {
+        const dome = (1 - u * u * u * u) * (1 - v * v * v * v);
+        if (z > 0) z += puff * d * 0.5 * dome * Math.min(1, q * 1.4);
+        const bulge = (1 - q * q) * 0.05 * d;
+        x += Math.sign(x) * bulge * (1 - v * v); y += Math.sign(y) * bulge * (1 - u * u);
+      }
+      pos.setXYZ(i, x, y, z);
+    }
+    g.computeVertexNormals();
+    geoCache.set(key, g);
+  }
+  return new T.Mesh(g, m);
+}
+// a scatter cushion: a square pillow with full corners pulled in
+function pillow(s, m, depth = 0.14) {
+  const g = new T.SphereGeometry(1, 40, 24), pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const sq = (t) => Math.sign(t) * Math.pow(Math.abs(t), 0.42); // squarish in x and y, flat in z
+    x = sq(x) * s / 2; y = sq(y) * s / 2; z = z * depth / 2 * (1 - 0.55 * Math.max(Math.abs(pos.getX(i)), Math.abs(pos.getY(i))) ** 3);
+    pos.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals();
+  return new T.Mesh(g, m);
+}
 const box = (w, h, d, m) => new T.Mesh(new T.BoxGeometry(w, h, d), m);
 const cyl = (rt, rb, h, m, seg = 28) => new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg), m);
 const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+// a round top with a softly rounded edge, centred like a cylinder
+const disc = (r, t, m) => { const e = Math.min(0.008, t / 3), pts = [[0, -t / 2], [r - e, -t / 2], [r - e * 0.3, -t / 2 + e * 0.3], [r, -t / 2 + e], [r, t / 2 - e], [r - e * 0.3, t / 2 - e * 0.3], [r - e, t / 2], [0, t / 2]]; return new T.Mesh(new T.LatheGeometry(pts.map(([a, b]) => new T.Vector2(a, b)), 64), m); };
 function legs(g, w, d, h, m, { inset = 0.06, r = 0.018, taper = 0.7 } = {}) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(at(cyl(r * taper, r, h, m, 12), sx * (w / 2 - inset), h / 2, sz * (d / 2 - inset)));
 }
@@ -56,11 +132,14 @@ function sofa(p, L, { corner = false } = {}) {
   if (corner) { d = 0.95; w = Math.min(w, 2.5); }
   const leg = 0.1, seatH = 0.44, arm = 0.16, back = 0.2;
   g.add(at(rbox(w, seatH - leg, d, 0.06, L.main), 0, leg + (seatH - leg) / 2, 0));
-  g.add(at(rbox(w, h - seatH + 0.06, back, 0.08, L.main), 0, seatH + (h - seatH) / 2 - 0.03, -d / 2 + back / 2));
-  for (const s of [-1, 1]) g.add(at(rbox(arm, 0.62 - leg, d, 0.07, L.main), s * (w / 2 - arm / 2), leg + (0.62 - leg) / 2, 0));
+  g.add(at(cushion(w, h - seatH + 0.06, back, 0.08, L.main, { face: "z", puff: 0.15 }), 0, seatH + (h - seatH) / 2 - 0.03, -d / 2 + back / 2));
+  for (const s of [-1, 1]) g.add(at(cushion(arm, 0.62 - leg, d, 0.07, L.main, { puff: 0.25 }), s * (w / 2 - arm / 2), leg + (0.62 - leg) / 2, 0));
   const n = w > 1.8 ? 3 : 2, cw = (w - arm * 2) / n;
-  for (let i = 0; i < n; i++) g.add(at(rbox(cw - 0.02, 0.14, d - back - 0.04, 0.06, L.main), -w / 2 + arm + cw * (i + 0.5), seatH + 0.05, back / 2));
-  for (let i = 0; i < n; i++) { const c = at(rbox(cw - 0.08, 0.36, 0.14, 0.07, L.main), -w / 2 + arm + cw * (i + 0.5), seatH + 0.28, -d / 2 + back + 0.07); c.rotation.x = -0.18; g.add(c); }
+  for (let i = 0; i < n; i++) g.add(at(cushion(cw - 0.012, 0.14, d - back - 0.03, 0.05, L.main, { puff: 0.4, seed: i }), -w / 2 + arm + cw * (i + 0.5), seatH + 0.05, back / 2));
+  for (let i = 0; i < n; i++) { const c = at(cushion(cw - 0.04, 0.4, 0.16, 0.07, L.main, { face: "z", puff: 0.45 }), -w / 2 + arm + cw * (i + 0.5), seatH + 0.3, -d / 2 + back + 0.075); c.rotation.x = -0.2; g.add(c); }
+  // two scatter cushions in a contrasting cloth
+  const accent = mat(ACCENT[L.color] || "#d9cbb4", { kind: "linen" });
+  for (const s of [-1, 1]) { const pl = at(pillow(0.44, accent), s * (w / 2 - arm - 0.26), seatH + 0.32, -d / 2 + back + 0.2); pl.rotation.set(-0.3, s * 0.25, s * 0.12); g.add(pl); }
   if (corner) {
     const cd = 0.85;
     g.add(at(rbox(0.85, seatH - leg + 0.14, cd, 0.06, L.main), w / 2 - 0.43, leg + (seatH - leg + 0.14) / 2, d / 2 + cd / 2 - 0.02));
@@ -83,9 +162,10 @@ function armchair(p, L) {
   const swivel = /swivel/i.test(p.title);
   const base = swivel ? 0.12 : leg;
   g.add(at(rbox(w, seat - base, d, 0.07, L.main), 0, base + (seat - base) / 2, 0));
-  g.add(at(rbox(w, h - seat + 0.08, 0.18, 0.08, L.main), 0, seat + (h - seat) / 2 - 0.04, -d / 2 + 0.09));
-  for (const s of [-1, 1]) g.add(at(rbox(0.13, 0.26, d - 0.1, 0.06, L.main), s * (w / 2 - 0.065), seat + 0.1, 0.03));
-  g.add(at(rbox(w - 0.28, 0.12, d - 0.22, 0.05, L.main), 0, seat + 0.04, 0.06));
+  g.add(at(cushion(w, h - seat + 0.08, 0.18, 0.08, L.main, { face: "z", puff: 0.3 }), 0, seat + (h - seat) / 2 - 0.04, -d / 2 + 0.09));
+  for (const s of [-1, 1]) g.add(at(cushion(0.13, 0.26, d - 0.1, 0.06, L.main, { puff: 0.3 }), s * (w / 2 - 0.065), seat + 0.1, 0.03));
+  g.add(at(cushion(w - 0.26, 0.13, d - 0.2, 0.05, L.main, { puff: 0.45 }), 0, seat + 0.045, 0.06));
+  if (L.soft) { const pl = at(pillow(0.38, mat(ACCENT[L.color] || "#d9cbb4", { kind: "linen" })), 0.02, seat + 0.27, -d / 2 + 0.26); pl.rotation.set(-0.28, 0.1, 0.08); g.add(pl); }
   if (swivel) { g.add(at(cyl(0.05, 0.05, base, L.frame), 0, base / 2, 0), at(cyl(w * 0.36, w * 0.38, 0.03, L.frame), 0, 0.015, 0)); }
   else legs(g, w, d, leg, L.frame);
   return g;
@@ -98,14 +178,14 @@ function table(p, L, { coffee = false, side = false } = {}) {
   if (side) {
     for (const [s, k] of [[1, 1], [0.78, -1]]) {
       const r = w / 2 * s, hh = h * (s === 1 ? 1 : 0.86);
-      g.add(at(cyl(r, r, t, top), k * 0.16, hh - t / 2, k * 0.05));
+      g.add(at(disc(r, t, top), k * 0.16, hh - t / 2, k * 0.05));
       for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.3; g.add(at(cyl(0.012, 0.014, hh - t, L.frame, 10), k * 0.16 + Math.cos(a) * r * 0.75, (hh - t) / 2, k * 0.05 + Math.sin(a) * r * 0.75)); }
     }
     return g;
   }
   if (round) {
-    g.add(at(cyl(w / 2, w / 2, t, top, 48), 0, h - t / 2, 0));
-    if (coffee) g.add(at(cyl(w / 2 - 0.06, w / 2 - 0.06, 0.02, top, 48), 0, 0.12, 0));
+    g.add(at(disc(w / 2, t, top), 0, h - t / 2, 0));
+    if (coffee) g.add(at(disc(w / 2 - 0.06, 0.02, top), 0, 0.12, 0));
     if (coffee || w < 1) for (let i = 0; i < (coffee ? 4 : 1); i++) {
       if (!coffee) { g.add(at(cyl(0.05, 0.06, h - t, L.frame), 0, (h - t) / 2, 0), at(cyl(w * 0.28, w * 0.3, 0.03, L.frame), 0, 0.015, 0)); break; }
       const a = i * Math.PI / 2 + Math.PI / 4; g.add(at(cyl(0.02, 0.022, h - t, L.frame, 12), Math.cos(a) * (w / 2 - 0.08), (h - t) / 2, Math.sin(a) * (w / 2 - 0.08)));
@@ -143,7 +223,15 @@ function chair(p, L) {
 }
 function stool(p, L) {
   const g = new T.Group(); const { w, h } = size(p);
-  if (L.soft) { g.add(at(rbox(w, h, w, w * 0.3, L.main), 0, h / 2, 0)); g.children[0].geometry = new T.CylinderGeometry(w / 2, w / 2 * 0.96, h, 40); return g; }
+  if (L.soft) { // a round pouf: a drum that bulges at the middle, piped at top and bottom, with a button at the centre
+    const r = w / 2, pts = [];
+    for (let i = 0; i <= 24; i++) { const t = i / 24, y = t * h; const bul = Math.sin(Math.PI * t) * 0.045 * w; const edge = Math.min(1, t * 9, (1 - t) * 9); pts.push(new T.Vector2((r - 0.02) * (0.9 + 0.1 * edge) + bul, y)); }
+    const top = []; for (let i = 0; i <= 16; i++) { const t = i / 16; top.push(new T.Vector2((r - 0.02) * (1 - t), h + Math.sin(Math.PI * Math.min(1, t * 1.6) / 2) * 0.03 - t * t * 0.012)); }
+    g.add(new T.Mesh(new T.LatheGeometry([new T.Vector2(0, 0), ...pts, ...top.slice(1)], 64), L.main));
+    for (const y of [0.012, h - 0.004]) { const pipe = new T.Mesh(new T.TorusGeometry(r - 0.02 + (y < 0.1 ? -0.002 : 0), 0.009, 8, 80), L.main); pipe.rotation.x = Math.PI / 2; pipe.position.y = y; g.add(pipe); }
+    g.add(at(new T.Mesh(new T.SphereGeometry(0.014, 12, 8), L.main), 0, h + 0.012, 0));
+    return g;
+  }
   g.add(at(cyl(w / 2, w / 2, 0.04, L.main), 0, h - 0.02, 0));
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const l = at(cyl(0.014, 0.018, h, L.frame, 10), Math.cos(a) * w * 0.36, h / 2, Math.sin(a) * w * 0.36); l.rotation.z = -Math.cos(a) * 0.06; l.rotation.x = Math.sin(a) * 0.06; g.add(l); }
   g.add(at(new T.Mesh(new T.TorusGeometry(w * 0.37, 0.01, 6, 32), L.frame), 0, h * 0.35, 0)); g.children.at(-1).rotation.x = Math.PI / 2;
@@ -202,11 +290,11 @@ function bed(p, L) {
   const hb = L.material === "velvet" ? rbox(w + 0.1, h, 0.14, 0.06, L.main) : rbox(w, h, 0.06, 0.02, body);
   g.add(at(hb, 0, h / 2, -d / 2 + 0.04));
   if (L.material === "velvet") for (let i = 0; i < 5; i++) g.add(at(rbox((w + 0.1) / 5 - 0.02, h - 0.12, 0.05, 0.02, L.main), -w / 2 - 0.05 + (w + 0.1) * (i + 0.5) / 5, h / 2 + 0.03, -d / 2 + 0.12));
-  const linen = mat("#f4f1ea", { rough: 0.95 }), duvet = mat(L.color === "white" ? "#b8c7d6" : L.color === "pink" ? "#efe2dc" : L.color === "grey" ? "#e6e1d6" : "#efe9dd", { rough: 0.95 });
-  g.add(at(rbox(w - 0.06, 0.2, d - 0.12, 0.08, linen), 0, frameH + 0.16, 0.03));
-  g.add(at(rbox(w - 0.02, 0.07, d * 0.62, 0.035, duvet), 0, frameH + 0.27, d * 0.17));
+  const linen = mat("#f4f1ea", { kind: "cotton" }), duvet = mat(L.color === "white" ? "#b8c7d6" : L.color === "pink" ? "#efe2dc" : L.color === "grey" ? "#e6e1d6" : "#efe9dd", { kind: "linen" });
+  g.add(at(cushion(w - 0.06, 0.2, d - 0.12, 0.08, linen, { puff: 0.2 }), 0, frameH + 0.16, 0.03));
+  g.add(at(cushion(w - 0.02, 0.08, d * 0.62, 0.04, duvet, { puff: 0.6 }), 0, frameH + 0.27, d * 0.17));
   const np = w > 1.2 ? 2 : 1;
-  for (let i = 0; i < np; i++) g.add(at(rbox((w - 0.2) / np - 0.04, 0.13, 0.42, 0.06, linen), -((w - 0.2) / 2) + ((w - 0.2) / np) * (i + 0.5), frameH + 0.33, -d / 2 + 0.34));
+  for (let i = 0; i < np; i++) { const pl = at(pillow(0.5, linen, 0.16), -((w - 0.2) / 2) + ((w - 0.2) / np) * (i + 0.5), frameH + 0.36, -d / 2 + 0.3); pl.scale.set(1.25, 0.75, 1); pl.rotation.x = -1.2; g.add(pl); }
   if (kids) { g.add(at(rbox(0.04, 0.24, d * 0.5, 0.02, body), w / 2 - 0.03, frameH + 0.3, -d * 0.12)); }
   if (/storage/i.test(p.title)) for (const s of [-1, 1]) g.add(at(box(0.004, frameH * 0.5, 0.5, mat("#3a3a3a")), s * (w / 2 + 0.001), frameH / 2 + 0.06, 0.4));
   return g;
@@ -295,36 +383,86 @@ function pendant(p, L, lights) {
   return g;
 }
 function rug(p, L) {
-  const g = new T.Group(); let { w, d } = size(p);
-  const c = document.createElement("canvas"); c.width = 256; c.height = 384;
-  const x = c.getContext("2d");
-  x.fillStyle = L.hex; x.fillRect(0, 0, 256, 384);
-  if (L.material === "jute") { x.fillStyle = "#c9ab78"; x.fillRect(0, 0, 256, 384); x.fillStyle = "#222"; for (let i = 0; i < 6; i++) x.fillRect(0, 40 + i * 60, 256, 4); }
-  else { x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 8; x.strokeRect(18, 18, 220, 348); x.strokeStyle = "rgba(0,0,0,.12)"; x.lineWidth = 3; x.strokeRect(32, 32, 192, 320); }
-  for (let i = 0; i < 2400; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? "0,0,0" : "255,255,255"},${Math.random() * 0.06})`; x.fillRect(Math.random() * 256, Math.random() * 384, 2, 2); }
-  const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
-  const m = new T.MeshStandardMaterial({ map: tex, roughness: 1 });
-  g.add(at(rbox(w, 0.015, d, 0.006, m), 0, 0.008, 0));
+  const g = new T.Group(); const { w, d } = size(p);
+  const jute = L.material === "jute";
+  const m = new T.MeshPhysicalMaterial({ map: rugTex(L.hex, jute), roughness: 1, sheen: jute ? 0.2 : 0.6, sheenRoughness: 0.9, sheenColor: new T.Color(L.hex).offsetHSL(0, 0, 0.15), normalMap: normal(jute ? "n0016" : "n0018", jute ? 6 : 8), normalScale: new T.Vector2(0.8, 0.8) });
+  const r = at(rbox(w, 0.014, d, 0.006, m), 0, 0.007, 0); g.add(r);
+  if (!jute) { // a short fringe at both ends
+    const fm = mat(new T.Color(L.hex).offsetHSL(0, -0.05, 0.12).getStyle(), { rough: 1 });
+    for (const s of [-1, 1]) for (let i = 0; i < 60; i++) { const t = at(box(0.006, 0.003, 0.05, fm), -w / 2 + 0.04 + (w - 0.08) * (i / 59), 0.002, s * (d / 2 + 0.022)); t.rotation.y = (i % 5 - 2) * 0.06; g.add(t); }
+  }
   g.userData.flat = true;
   return g;
 }
+
+// a leaf blade: a narrow, slightly folded and curved strip, shared by every plant
+const leafGeo = (() => {
+  const g = new T.PlaneGeometry(1, 1, 1, 6), pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i) + 0.5; // y 0..1 along the leaf
+    const wd = Math.sin(Math.PI * Math.min(1, y * 1.05)) * (1 - y * 0.35);
+    pos.setXYZ(i, x * wd, y, -Math.abs(x) * 0.25 * wd - y * y * 0.18);
+  }
+  g.computeVertexNormals();
+  return g;
+})();
+function leaves(g, n, { at: where, len, wid, mats: ms, seed = 1, spread = 1, droop = 0.6, up = 0.4 }) {
+  const r = (() => { let s = seed * 9301 + 49297; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+  const parts = ms.map((m) => new T.InstancedMesh(leafGeo, m, n));
+  const counts = ms.map(() => 0);
+  const o = new T.Object3D();
+  for (let i = 0; i < n; i++) {
+    const [x, y, z] = where(r, i);
+    o.position.set(x, y, z);
+    o.rotation.set(-Math.PI / 2 + up + (r() - 0.5) * droop, r() * Math.PI * 2, (r() - 0.5) * spread);
+    const L = len * (0.7 + r() * 0.5); o.scale.set(wid * (0.8 + r() * 0.4), L, L);
+    o.updateMatrix();
+    const k = Math.floor(r() * ms.length); parts[k].setMatrixAt(counts[k]++, o.matrix);
+  }
+  parts.forEach((m, k) => { m.count = counts[k]; m.instanceMatrix.needsUpdate = true; g.add(m); });
+}
 function plant(p, L) {
   const g = new T.Group(); const { w, h } = size(p);
-  const pot = L.material === "ceramic" && L.color !== "white" ? mat("#b9603f", { rough: 0.9 }) : mat(L.color === "white" ? "#efebe4" : "#b9603f", { rough: 0.6 });
-  const ph = Math.min(0.4, h * 0.3);
-  g.add(at(cyl(w * 0.36, w * 0.28, ph, pot), 0, ph / 2, 0));
-  const leaf = mat("#4f6e45", { rough: 0.8 }), leaf2 = mat("#6f8a5a", { rough: 0.8 });
+  const white = L.color === "white";
+  const pot = mat(white ? "#ebe6de" : "#b4613f", { kind: white ? "ceramic" : "" , rough: 0.85 });
+  const ph = Math.min(0.42, h * 0.32);
+  // a tapered pot with a rolled lip, turned on a lathe, and soil
+  const prof = [[0, 0], [w * 0.27, 0], [w * 0.31, ph * 0.2], [w * 0.36, ph * 0.92], [w * 0.385, ph * 0.94], [w * 0.385, ph], [w * 0.35, ph], [w * 0.33, ph * 0.9], [0, ph * 0.9]].map(([a, b]) => new T.Vector2(a, b));
+  g.add(new T.Mesh(new T.LatheGeometry(prof, 48), pot));
+  const soil = mat("#3b2b20", { rough: 1 });
+  g.add(at(cyl(w * 0.33, w * 0.33, 0.01, soil, 32), 0, ph * 0.9, 0));
+  const leafA = new T.MeshPhysicalMaterial({ color: "#56704a", roughness: 0.55, side: T.DoubleSide, sheen: 0.3, sheenColor: new T.Color("#b8c9a4") });
+  const leafB = new T.MeshPhysicalMaterial({ color: "#7d8f68", roughness: 0.6, side: T.DoubleSide, sheen: 0.4, sheenColor: new T.Color("#d4dcc2") });
+  const leafC = new T.MeshPhysicalMaterial({ color: "#3f5a3b", roughness: 0.5, side: T.DoubleSide });
   if (/snake/i.test(p.title)) {
-    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.03 + (i % 3) * 0.02, lh = h * (0.55 + ((i * 7) % 5) / 12); const b = at(box(0.045, lh, 0.008, i % 2 ? leaf : leaf2), Math.cos(a) * r, ph + lh / 2, Math.sin(a) * r); b.rotation.set(Math.sin(a) * 0.12, a, Math.cos(a) * 0.12); g.add(b); }
+    const blade = new T.MeshPhysicalMaterial({ color: "#3d5a3a", roughness: 0.45, side: T.DoubleSide, clearcoat: 0.3 });
+    const blade2 = new T.MeshPhysicalMaterial({ color: "#6b7f3e", roughness: 0.45, side: T.DoubleSide, clearcoat: 0.3 });
+    for (let i = 0; i < 11; i++) {
+      const a = i * 2.4, r = 0.012 + (i % 3) * 0.018, lh = (h - ph) * (0.6 + ((i * 7) % 5) / 11);
+      const b = new T.Mesh(leafGeo, i % 3 ? blade : blade2); b.scale.set(0.07, lh, lh * 0.4);
+      b.position.set(Math.cos(a) * r, ph * 0.9, Math.sin(a) * r); b.rotation.set(Math.sin(a) * 0.12, a, Math.cos(a) * 0.14); g.add(b);
+    }
     return g;
   }
-  g.add(at(cyl(0.02, 0.03, h * 0.55, mat("#6b5640"), 8), 0, ph + h * 0.27, 0));
-  const ball = new T.IcosahedronGeometry(1, 1);
-  for (let i = 0; i < 26; i++) {
-    const a = i * 2.39996, rr = 0.06 + (i % 7) * 0.03, y = ph + h * 0.45 + (i % 9) * h * 0.055;
-    const s = 0.08 + ((i * 17) % 6) * 0.015;
-    const m = new T.Mesh(ball, i % 3 ? leaf : leaf2); m.scale.set(s, s * 0.7, s); m.position.set(Math.cos(a) * rr * 1.6, y, Math.sin(a) * rr * 1.6); m.rotation.set(i, i * 2, 0); g.add(m);
+  // an olive tree: a twisting trunk that splits into branches, each carrying narrow silvery leaves
+  const bark = mat("#6a5a48", { kind: "", rough: 1 });
+  const trunk = new T.CatmullRomCurve3([[0, ph * 0.9, 0], [0.03, ph + h * 0.15, 0.01], [-0.02, ph + h * 0.32, -0.02], [0.01, ph + h * 0.45, 0.02]].map((v) => new T.Vector3(...v)));
+  g.add(new T.Mesh(new T.TubeGeometry(trunk, 24, 0.028, 8), bark));
+  const tips = [];
+  const branches = 7;
+  for (let b = 0; b < branches; b++) {
+    const a = b * 2.3 + 0.4, reach = 0.14 + (b % 3) * 0.06, y0 = ph + h * (0.38 + (b % 4) * 0.025), y1 = y0 + h * (0.14 + (b % 3) * 0.06);
+    const start = trunk.getPoint(0.75 + (b % 3) * 0.08);
+    const end = new T.Vector3(Math.cos(a) * reach, y1, Math.sin(a) * reach);
+    const mid = start.clone().lerp(end, 0.5).add(new T.Vector3(0, 0.04, 0));
+    const c = new T.CatmullRomCurve3([start, mid, end]);
+    g.add(new T.Mesh(new T.TubeGeometry(c, 10, 0.012, 6), bark));
+    tips.push(c);
   }
+  leaves(g, 900, {
+    at: (r) => { const c = tips[Math.floor(r() * tips.length)], t = 0.35 + r() * 0.65, q = c.getPoint(t); return [q.x + (r() - 0.5) * 0.16, q.y + (r() - 0.4) * 0.14, q.z + (r() - 0.5) * 0.16]; },
+    len: 0.085, wid: 0.16, mats: [leafA, leafB, leafC], seed: 3, spread: 1.6, droop: 1.8, up: 0.9,
+  });
   return g;
 }
 const icosa = T.IcosahedronGeometry;

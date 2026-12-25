@@ -226,3 +226,11 @@ h1 em, h2 em { color: var(--clay); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
+
+/* the room is a photograph now, so the headline sits on a soft wash of light that fades into it */
+.stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .6s var(--out);
+  background: linear-gradient(90deg, color-mix(in srgb, #f6efe4 calc((1 - var(--k)) * 100%), #191b28) 0%, color-mix(in srgb, #f6efe4e0 calc((1 - var(--k)) * 100%), #191b28d0) 24%, transparent 50%); }
+.stage.showing::before { opacity: 0; }
+@media (max-width: 760px) {
+  .stage::before { background: linear-gradient(180deg, color-mix(in srgb, #f6efe4 calc((1 - var(--k)) * 100%), #191b28) 0%, color-mix(in srgb, #f6efe4d8 calc((1 - var(--k)) * 100%), #191b28c8) 40%, transparent 70%); }
+}
