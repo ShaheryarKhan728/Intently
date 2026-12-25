@@ -1,0 +1,48 @@
+id,title,description,category,product_class,brand,price,color,kind,place,time
+p-01,Waterproof hiking jacket,Seam-sealed shell with a hood that stays put in wind. Packs into its own pocket for long walks in the rain.,Shop / Outdoor / Jackets,Jackets,Northfold,89,red,product,,
+p-02,Merino wool crew sweater,Soft fine merino that keeps you warm without bulk. Good for cold offices and winter evenings.,Shop / Men / Knitwear,Sweaters,Larkspur,74,grey,product,,
+p-03,Linen button-up shirt,Breathable washed linen for hot humid days. Relaxed fit that looks better slightly creased.,Shop / Men / Shirts,Shirts,Larkspur,48,white,product,,
+p-04,Trail running shoes,Grippy lugged sole and a light mesh upper that drains fast after a stream crossing.,Shop / Outdoor / Shoes,Running Shoes,Northfold,120,blue,product,,
+p-05,Leather chelsea boots,Full-grain leather boots with elastic sides. Dress them up for a wedding or wear them to work.,Shop / Men / Shoes,Boots,Oakmere,165,brown,product,,
+p-06,Silk slip dress,Bias-cut silk dress that moves well for an evening out or a summer wedding.,Shop / Women / Dresses,Dresses,Vela,140,green,product,,
+p-07,Kids rain boots,Lined rubber boots that pull on easily. For puddles on the way to school.,Shop / Kids / Shoes,Boots,Puddle & Co,32,yellow,product,,
+p-08,Insulated steel water bottle,Keeps drinks cold for a full day on the trail or ice cold at the desk.,Shop / Outdoor / Gear,Bottles,Northfold,28,black,product,,
+p-09,Noise cancelling headphones,Over-ear headphones that block out a busy train or an open-plan office. 30 hour battery.,Shop / Electronics / Audio,Headphones,Hushline,199,black,product,,
+p-10,Ceramic pour-over coffee set,Hand-glazed dripper and carafe for a slow weekend coffee. A good gift for a coffee lover.,Shop / Home / Kitchen,Coffee,Kiln Street,56,white,product,,
+p-11,Wool throw blanket,Heavy woven blanket for the sofa on cold nights. Fringed edges.,Shop / Home / Living,Blankets,Larkspur,95,beige,product,,
+p-12,Yoga mat with alignment lines,Grippy natural rubber mat that does not slide in a hot class.,Shop / Fitness / Yoga,Yoga Mats,Stillpoint,64,purple,product,,
+p-13,Reading lamp with warm light,Dimmable brass desk lamp with a warm bulb that is easy on the eyes at night.,Shop / Home / Lighting,Lamps,Kiln Street,82,gold,product,,
+p-14,Travel backpack 35L,Opens like a suitcase and fits under a plane seat. Laptop sleeve and a hidden passport pocket.,Shop / Travel / Bags,Backpacks,Northfold,135,black,product,,
+p-15,Baby sleep sack,Soft cotton wearable blanket so little ones stay warm all night without loose bedding.,Shop / Kids / Baby,Sleepwear,Puddle & Co,38,pink,product,,
+a-01,Reset your password,If you can't sign in: open the sign in page and choose Forgot password. We email a link that works for one hour.,Help / Account,Account,Help centre,,,article,,
+a-02,Change your billing date,Move the day your plan renews from Settings > Billing. The next charge is adjusted for the days in between.,Help / Billing,Billing,Help centre,,,article,,
+a-03,Request a refund,Ask for your money back within 30 days of a charge. Open Billing > History and choose Request refund on the charge.,Help / Billing,Billing,Help centre,,,article,,
+a-04,Cancel your subscription,Stop your plan renewing. You keep access until the end of the period you paid for.,Help / Billing,Billing,Help centre,,,article,,
+a-05,Turn on two-step sign in,Add a code from an authenticator app each time you sign in so nobody else can get into your account.,Help / Security,Security,Help centre,,,article,,
+a-06,Export your data,Download everything in your account as a zip file from Settings > Privacy > Export.,Help / Privacy,Privacy,Help centre,,,article,,
+a-07,Invite people to your team,Add teammates by email and choose what each person can see and change.,Help / Teams,Teams,Help centre,,,article,,
+a-08,Fix sync not working,If changes don't show on your other devices: check you're signed in to the same account and update the app.,Help / Troubleshooting,Troubleshooting,Help centre,,,article,,
+a-09,Track your order,Follow your parcel from the Orders page. You get a tracking link by email once it ships.,Help / Orders,Orders,Help centre,,,article,,
+a-10,Return an item,Send back anything unworn within 30 days. Print a free label from the Orders page.,Help / Orders,Orders,Help centre,,,article,,
+a-11,Change your delivery address,You can change where an order goes until it ships. Open the order and choose Edit address.,Help / Orders,Orders,Help centre,,,article,,
+a-12,Delete your account,Close your account for good. Your data is removed after 30 days and can't be brought back.,Help / Privacy,Privacy,Help centre,,,article,,
+h-01,Sunny two bedroom flat near the park,Bright corner flat with big windows a short walk from the park and the train. Pets welcome.,Homes / Rent / Flats,Flats,Harbour Lets,1850,,home,Lisbon,
+h-02,Quiet studio for one,Compact studio on a calm street with a fold-out desk. Good for working from home.,Homes / Rent / Studios,Studios,Harbour Lets,950,,home,Berlin,
+h-03,Family house with a garden,Three bedroom house with a fenced garden for kids and a dog. Near two schools.,Homes / Rent / Houses,Houses,Greenline Homes,2600,,home,Austin,
+h-04,Loft with city views,Open plan loft on the 18th floor with a view over the river. Gym and parking in the building.,Homes / Rent / Flats,Flats,Skyward,3200,,home,Toronto,
+h-05,Beach cottage,Small whitewashed cottage two minutes from the sand. Wood stove for winter.,Homes / Rent / Houses,Houses,Greenline Homes,1400,,home,Cape Town,
+h-06,Shared flat room for students,Furnished room in a shared flat close to the university. Bills included.,Homes / Rent / Rooms,Rooms,Campus Rooms,620,,home,Manchester,
+h-07,Ground floor flat with step-free access,Wide doors and a level entrance with no stairs. Walk-in shower.,Homes / Rent / Flats,Flats,Harbour Lets,1500,,home,Dublin,
+h-08,Villa with a pool,Four bedroom villa with a private pool and a shaded terrace for long summer dinners.,Homes / Rent / Houses,Houses,Skyward,5400,,home,Dubai,
+h-09,Townhouse near the old town,Narrow three floor townhouse on a cobbled lane. Roof terrace.,Homes / Rent / Houses,Houses,Greenline Homes,2100,,home,Barcelona,
+h-10,Cabin in the woods,Timber cabin with a fireplace an hour from the city. Quiet and dark at night.,Homes / Rent / Houses,Houses,Greenline Homes,1100,,home,Vancouver,
+r-01,Chicken soup for a cold,Slow simmered broth with ginger garlic and noodles. Comforting when you're feeling ill.,Recipes / Soups,Soups,Kitchen notes,,,recipe,,1 hour
+r-02,Fifteen minute pasta,Garlic olive oil chilli and lemon. Dinner fast on a busy weeknight.,Recipes / Pasta,Pasta,Kitchen notes,,,recipe,,15 minutes
+r-03,Overnight oats,Mix oats milk and fruit before bed for a quick breakfast to take to work.,Recipes / Breakfast,Breakfast,Kitchen notes,,,recipe,,5 minutes
+r-04,Chocolate birthday cake,Two layer cake with a fudge frosting that kids love. Bakes in one tin.,Recipes / Baking,Baking,Kitchen notes,,,recipe,,1 hour 30 minutes
+r-05,Vegan lentil curry,Red lentils coconut milk and spices. Feeds a crowd on a small budget.,Recipes / Curries,Curries,Kitchen notes,,,recipe,,40 minutes
+r-06,Grilled fish tacos,Charred white fish lime slaw and a smoky sauce. Good for a summer barbecue.,Recipes / Mains,Mains,Kitchen notes,,,recipe,,30 minutes
+r-07,Iced mint lemonade,Fresh lemon mint and a little honey. Cool drink for a hot afternoon.,Recipes / Drinks,Drinks,Kitchen notes,,,recipe,,10 minutes
+r-08,Gluten free banana bread,Moist loaf made with almond flour. Safe for coeliac guests.,Recipes / Baking,Baking,Kitchen notes,,,recipe,,1 hour
+r-09,Slow roast lamb,Lamb shoulder roasted low for hours with rosemary. A centrepiece for a holiday dinner.,Recipes / Mains,Mains,Kitchen notes,,,recipe,,5 hours
+r-10,High protein smoothie,Banana peanut butter oats and yoghurt for after the gym.,Recipes / Drinks,Drinks,Kitchen notes,,,recipe,,5 minutes
