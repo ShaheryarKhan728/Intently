@@ -9,7 +9,7 @@ const ease = (x) => 1 - (1 - x) ** 3;
 export function drape(canvas, { reduced }) {
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, Math.min(innerWidth, innerHeight) < 760 ? 1.5 : 2));
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;

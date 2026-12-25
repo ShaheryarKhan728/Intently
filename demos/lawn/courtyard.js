@@ -5,6 +5,7 @@
 import * as T from "three";
 import { Cloth, clothCanvas, breeze } from "./cloth.js";
 import { swatchImage } from "./pattern.js";
+import { governor, warm } from "../../lib/frame.js";
 
 export async function courtyard({ canvas, host, products, onOpen, onTouch, reduced }) {
   const narrow = () => host.clientWidth < 760;
@@ -12,7 +13,8 @@ export async function courtyard({ canvas, host, products, onOpen, onTouch, reduc
   try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); }
   catch { return null; }
   const phone = narrow();
-  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.75 : 2));
+  host.classList.add("warming");
+  const gov = governor(renderer, { start: Math.min(devicePixelRatio, phone ? 1.25 : 2), max: Math.min(devicePixelRatio, phone ? 1.6 : 2), min: phone ? 0.75 : 1 });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -221,7 +223,8 @@ export async function courtyard({ canvas, host, products, onOpen, onTouch, reduc
   function frame(now) {
     raf = 0;
     if (!running) return;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
+    gov.tick(raw);
     place();
     acc += dt;
     let n = 0;
@@ -253,11 +256,17 @@ export async function courtyard({ canvas, host, products, onOpen, onTouch, reduc
     raf = requestAnimationFrame(frame);
   }
 
-  // settle the cloth before the first frame so it starts hanging, not falling
+  // settle the cloth before the first frame so it starts hanging, not falling,
+  // in short slices so the page keeps answering while it does
   place();
-  for (let i = 0; i < 240; i++) simulate(STEP);
+  for (let i = 0; i < 240; i++) {
+    simulate(STEP);
+    if (i % 30 === 29) await new Promise((r) => setTimeout(r, 0));
+  }
   for (const p of pieces) p.cloth.sync();
+  await warm(renderer, scene, camera);
   renderer.render(scene, camera);
+  requestAnimationFrame(() => host.classList.remove("warming"));
 
   const start = () => { if (running || reduced) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };
   const stop = () => { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; };

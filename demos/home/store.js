@@ -2,10 +2,12 @@
 // The search runs in the browser on 48 made-up pieces (data/), with the same engine as the Intently site.
 // German, French and Spanish queries are read through lingo.js first.
 import { loadIndex, search } from "../../src/engine.js";
+import { afterIntro } from "../../lib/frame.js";
 import { translate, LANG_NAME } from "./lingo.js";
 import { look, size } from "./pieces.js";
 
-const roomMod = import("./room.js").catch((e) => { console.warn("3D unavailable:", e?.message || e); return null; });
+// the 3D is fetched after the opening has played, so its download and set-up never land on top of it
+const roomMod = () => import("./room.js").catch((e) => { console.warn("3D unavailable:", e?.message || e); return null; });
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -44,7 +46,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   try { INDEX = await loadIndex("data/"); }
   catch { $("#intro .kicker").textContent = "The sample store could not be loaded. Please refresh the page."; return; }
   const byId = new Map(INDEX.products.map((p) => [p.id, p]));
-  const mod = await roomMod;
+  const stage = $("#stage");
+  stage.classList.add("warming");
+  await afterIntro(1400);
+  const mod = await roomMod();
   try {
     if (!mod) throw new Error("no module");
     ROOM = mod.room($("#room"), {
@@ -56,7 +61,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     ROOM.furnish(byId);
     offset();
-  } catch (e) { console.warn("3D unavailable:", e?.message || e); ROOM = null; $("#stage").classList.add("flat"); }
+    ROOM.ready.then(() => requestAnimationFrame(() => stage.classList.remove("warming")));
+  } catch (e) { console.warn("3D unavailable:", e?.message || e); ROOM = null; stage.classList.remove("warming"); stage.classList.add("flat"); }
   const start = new URLSearchParams(location.search).get("q");
   if (start) { setQuery(start); run(start); }
   if (location.hash === "#morning") setTime(0);

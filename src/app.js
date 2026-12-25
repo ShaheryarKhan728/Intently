@@ -1,6 +1,6 @@
 import Lenis from "../vendor/lenis.mjs";
 import { loadIndex, search } from "./engine.js";
-import { Studio } from "./scene.js";
+import { afterIntro } from "../lib/frame.js";
 import { kindOf, metaOf } from "./cards.js";
 
 const CFG = Object.assign(
@@ -32,20 +32,27 @@ const EXAMPLES = [
 $$("[data-name]").forEach((el) => (el.textContent = CFG.name));
 if (CFG.name !== "Intently") document.title = document.title.replace("Intently", CFG.name);
 
-const index = await loadIndex("data/");
-await document.fonts.ready; // card textures are drawn with the site's fonts
-const studio = new Studio($("#studio"), index, { currency: CFG.currency });
-const byId = new Map(index.products.map((p) => [p.id, p]));
-
-// ------------------------------------------------------------ smooth scroll and the camera
+// ------------------------------------------------------------ smooth scroll, from the first moment
+gsap.registerPlugin(ScrollTrigger);
 const lenis = reduced ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
 if (lenis) {
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
   document.documentElement.classList.add("lenis");
 }
-gsap.registerPlugin(ScrollTrigger);
+
+const index = await loadIndex("data/");
+const byId = new Map(index.products.map((p) => [p.id, p]));
+
+// The 3D studio is built after the opening motion (see boot3D below). Until then this stand-in
+// keeps what the page asks of it, and hands it over when the real one is ready.
+class Later {
+  station = 0; cluster = 0; res = undefined; chips = null; q = ["", true];
+  show(res) { this.res = res; }
+  setChips(list) { this.chips = list; }
+  setQuery(text, caret = true) { this.q = [text, caret]; }
+}
+let studio = new Later();
 
 const chapters = $$("[data-station]");
 const bar = $(".progress-bar i"), num = $(".progress-n");
@@ -307,20 +314,27 @@ if (!reduced && matchMedia("(hover: hover)").matches) {
   });
 }
 
-// headings rise line by line; panels fade in as their chapter arrives
-if (!reduced) {
-  gsap.from(".hero h1 .line > *, .hero h1 .line", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.12, delay: 0.15 });
-  gsap.from(".hero .lede, .hero .ctas, .hero .kicker", { y: 24, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.1, delay: 0.5 });
-  $$(".chapter:not(.hero) .panel").forEach((p) => {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: p.parentElement, start: "top 70%", end: "bottom 30%", toggleActions: "play reverse play reverse" } });
-    tl.from(p.querySelector(".count"), { opacity: 0, x: -20, duration: 0.5 })
-      .from(p.querySelector(".display"), { opacity: 0, y: 60, skewY: 4, duration: 0.9, ease: "expo.out" }, 0)
-      .from([...p.children].filter((c) => !c.matches(".count,.display")), { opacity: 0, y: 26, duration: 0.7, stagger: 0.06, ease: "power3.out" }, 0.15);
-  });
-  // the hero copy fades as the camera dives
-  gsap.to(".hero-copy", { opacity: 0, y: -60, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom 40%", scrub: true } });
-}
 onScroll();
+boot3D();
+
+async function boot3D() {
+  try {
+    const [{ Studio }] = await Promise.all([import("./scene.js"), document.fonts.ready, afterIntro(1500)]); // card textures are drawn with the site's fonts
+    const real = new Studio($("#studio"), index, { currency: CFG.currency });
+    const was = studio;
+    real.station = was.station; real.cluster = was.cluster;
+    if (was.chips) real.setChips(was.chips);
+    real.setQuery(...was.q);
+    if (was.res !== undefined) real.show(was.res);
+    studio = real;
+    window.__intently.studio = real;
+    await real.start();
+    document.documentElement.classList.add("studio-ready");
+  } catch (e) {
+    console.warn("3D unavailable:", e?.message || e);
+  }
+  ScrollTrigger.refresh();
+}
 
 function smooth(a, b, x) {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));

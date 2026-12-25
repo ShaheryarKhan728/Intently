@@ -77,7 +77,8 @@ em { font-style: italic; }
 /* ------------------------------------------------------------ the stage: the room fills the first screen */
 .stage { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; color: var(--ink);
   background: radial-gradient(120% 80% at 70% 30%, color-mix(in srgb, #fbf4ea calc((1 - var(--k)) * 100%), #2b2d3c), var(--ground) 70%); transition: background-color .3s; }
-#room { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; outline: none; }
+#room { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; outline: none; transition: opacity 1.2s cubic-bezier(.22,1,.36,1); }
+.stage.warming #room { opacity: 0; }
 .stage.showing #room { cursor: grab; }
 #room.dragging { cursor: grabbing; }
 .haze { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--haze);

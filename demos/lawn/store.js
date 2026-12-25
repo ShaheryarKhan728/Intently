@@ -3,10 +3,12 @@
 import { loadIndex, search } from "../../src/engine.js";
 import { swatchSVG, swatchURL } from "./pattern.js";
 import { runway } from "./runway.js";
+import { afterIntro } from "../../lib/frame.js";
 
 // The 3D pieces load on their own, so the shop and its search work even where WebGL does not.
-const three = import("./courtyard.js").catch((e) => { console.warn("3D unavailable:", e?.message || e); return null; });
-const cloths = import("./drape.js").catch(() => null);
+// the 3D is fetched once the entrance has played, so its download and parsing never land on top of it
+const three = () => import("./courtyard.js").catch((e) => { console.warn("3D unavailable:", e?.message || e); return null; });
+const cloths = () => import("./drape.js").catch(() => null);
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -38,13 +40,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     `<li><button type="button"${rtl(q) ? ' dir="rtl" lang="ur"' : ""}>${esc(q)}</button></li>`).join("");
   wire();
   band();
-  intro();
   tick();
   try { INDEX = await loadIndex("data/"); }
   catch { $("#shelf-sub").textContent = "The sample store could not be loaded. Please refresh the page."; return; }
   yard();
   const start = $("#q").value.trim() || new URLSearchParams(location.search).get("q");
-  if (start) { $("#q").value = start; run(start); } else browse("");
+  if (start) { $("#q").value = start; run(start); }
+  else { await afterIntro(3300); if (!$("#q").value.trim()) browse(""); } // the shelf is below the fold: drawn after the entrance
   if (location.hash === "#play") play();
 });
 
@@ -318,15 +320,16 @@ async function yard() {
   const want = ["yellow", "black", "teal", "maroon", "white", "green", "pink", "navy", "orange", "blue"];
   const picks = [];
   for (const c of want) { const p = INDEX.products.find((x) => x.colors?.[0] === c && !picks.includes(x)); if (p) picks.push(p); }
-  const m = await three;
+  await afterIntro(3000);
+  const m = await three();
   YARD = m && await m.courtyard({
     canvas: $("#yard"), host: stage, products: picks, reduced,
     onOpen: (p) => openLook(p.id),
     onTouch: () => hint.classList.add("gone"),
   }).catch((e) => { console.warn("3D courtyard unavailable:", e?.message || e); return null; });
-  if (!YARD) { stage.classList.add("flat"); drawBolts(picks); return; }
+  if (!YARD) { stage.classList.remove("warming"); stage.classList.add("flat"); drawBolts(picks); return; }
   stage.classList.add("live");
-  const d = await cloths; DRAPE = d?.drape($("#look-cloth"), { reduced }) || null;
+  const d = await cloths(); DRAPE = d?.drape($("#look-cloth"), { reduced }) || null;
   // a label that follows the cursor over the cloth
   const cur = $("#cursor");
   if (canHover) stage.addEventListener("pointermove", (e) => {
@@ -388,15 +391,3 @@ function printBand() {
 }
 
 // ------------------------------------------------------------ the headline is pressed on, word by word
-function intro() {
-  const h = $("#hero-title");
-  h.innerHTML = h.textContent.split(" ").map((w) => `<span class="w">${esc(w)}</span>`).join(" ");
-  if (!gsap) return;
-  const tl = gsap.timeline({ delay: 0.15 });
-  tl.from(".hero-kicker", { opacity: 0, y: 8, duration: 0.5, ease: "power2.out" })
-    .fromTo("#hero-title .w", { opacity: 0, scale: 1.6, rotate: () => (Math.random() - 0.5) * 14, filter: "blur(6px)" },
-      { opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)", duration: 0.34, stagger: 0.11, ease: "power4.in" }, "-=0.1")
-    .from(".hero-lede", { opacity: 0, y: 12, duration: 0.6, ease: "power2.out" }, "+=0.05")
-    .from("#play", { opacity: 0, y: 12, duration: 0.5, ease: "power2.out" }, "-=0.4")
-    .from("#hint", { opacity: 0, duration: 0.8 }, "-=0.1");
-}

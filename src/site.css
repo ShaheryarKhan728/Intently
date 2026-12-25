@@ -27,7 +27,12 @@ body { margin: 0; font: 400 18px/1.5 var(--body); -webkit-font-smoothing: antial
 a { color: inherit; }
 ::selection { background: var(--mint); color: var(--studio); }
 
-#studio { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; z-index: 0; }
+#studio { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; z-index: 0; opacity: 0; transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1); }
+.studio-ready #studio { opacity: 1; }
+/* the hero words wait for the opening motion; if the script never runs they show after a moment anyway */
+.js:not(.shown) .hero-copy { visibility: hidden; animation: show-anyway 0s 2.5s forwards; }
+@keyframes show-anyway { to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { #studio { transition: none; } }
 .vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgb(8 8 9 / .75) 100%); }
 .grain { position: fixed; inset: -50%; z-index: 2; pointer-events: none; opacity: .07; mix-blend-mode: overlay;

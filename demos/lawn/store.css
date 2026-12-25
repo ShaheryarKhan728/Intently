@@ -87,6 +87,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .yard-copy, .yard-ask, .yard-hint, .yard-cue, .cursor { z-index: 3; }
 .yard-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; outline: none; }
 .yard-stage.live .yard-canvas { cursor: none; }
+.yard-canvas { transition: opacity 1.1s cubic-bezier(.22,1,.36,1); }
+.yard-stage.warming .yard-canvas { opacity: 0; }
+.js:not(.shown) .yard-copy, .js:not(.shown) .yard-hint { visibility: hidden; animation: show-anyway 0s 2.5s forwards; }
+@keyframes show-anyway { to { visibility: visible; } }
 .yard-stage:not(.live) .yard-canvas { background: radial-gradient(60% 80% at 75% 45%, #f2b51d40, transparent 70%), var(--rani); }
 .yard-copy { position: absolute; left: clamp(16px, 5vw, 64px); top: 50%; width: min(600px, 46vw); translate: 0 calc(-50% - var(--p) * 160px); opacity: calc(1 - var(--p) * 2.6); pointer-events: none;
   text-shadow: 0 2px 24px #7a103a66; }

@@ -1,5 +1,6 @@
 // The studio: one Three.js scene behind the whole page. The camera flies between stations as the page scrolls.
 import * as T from "three";
+import { governor, warm, small } from "../lib/frame.js";
 import { cardCanvas, chipCanvas, drawPill, glowCanvas, kindOf, KIND } from "./cards.js";
 
 const MINT = new T.Color("#8ef0c9");
@@ -53,17 +54,35 @@ export class Studio {
     addEventListener("pointermove", (e) => {
       this.pointer.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
     });
+  }
+
+  // builds every shader out of sight, draws once, then starts the loop; the page fades the canvas in after
+  async start() {
+    // stand-ins for the chips and threads that come and go, so their shaders are built now with the rest
+    const keepTex = new T.CanvasTexture(document.createElement("canvas"));
+    const keepers = [
+      new T.Mesh(new T.PlaneGeometry(0.01, 0.01), new T.MeshBasicMaterial({ map: keepTex, transparent: true, toneMapped: false, opacity: 0 })),
+      new T.Line2(new T.LineGeometry().setPositions([0, 0, 0, 0, 0.01, 0]), new T.LineMaterial({ color: MINT, linewidth: 2, transparent: true, opacity: 0, worldUnits: false, toneMapped: false })),
+    ];
+    keepers.forEach((k) => { k.visible = false; k.frustumCulled = false; this.cloud.add(k); });
+    await warm(this.renderer, this.scene, this.camera);
+    this.renderer.shadowMap.needsUpdate = true;
+    this.frame(0.016);
+    this.clock.getDelta();
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
   build() {
     const r = (this.renderer = new T.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: "high-performance" }));
     this.mobile = innerWidth < 760;
-    r.setPixelRatio(Math.min(devicePixelRatio, this.mobile ? 1.5 : 2));
+    this.phone = small();
+    // sharpness follows what the device can draw smoothly
+    this.gov = governor(r, { start: Math.min(devicePixelRatio, this.phone ? 1.25 : 2), max: Math.min(devicePixelRatio, this.phone ? 1.75 : 2), min: this.phone ? 0.75 : 1 });
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.05;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = T.PCFSoftShadowMap;
+    r.shadowMap.type = this.phone ? T.PCFShadowMap : T.PCFSoftShadowMap;
+    r.shadowMap.autoUpdate = false; // the plinth and the pill never move, so their shadow is drawn once
 
     const s = (this.scene = new T.Scene());
     s.background = new T.Color("#101113");
@@ -98,6 +117,8 @@ export class Studio {
       color: "#ffffff", roughness: 0.12, metalness: 0, transmission: 1, thickness: 0.5, ior: 1.45,
       clearcoat: 1, clearcoatRoughness: 0.08, attenuationColor: new T.Color("#cfeee2"), attenuationDistance: 2.5,
     });
+    // real refraction draws the whole scene a second time each frame; on a phone a clear coat over a tint reads the same
+    if (this.phone) Object.assign(glass, { transmission: 0, transparent: true, opacity: 0.32, color: new T.Color("#dff5ec") });
     this.pill = new T.Mesh(new T.RoundedBoxGeometry(3.4, 0.62, 0.42, 10, 0.3), glass);
     this.pill.position.set(0, 1.86, 0.1);
     this.pill.castShadow = true;
@@ -170,15 +191,17 @@ export class Studio {
     for (const c of this.chips) {
       this.chipGroup.remove(c.mesh);
       c.mesh.material.map.dispose();
-      c.mesh.material.dispose();
       c.mesh.geometry.dispose();
+      (this.chipMats ||= []).push(c.mesh.material); // kept: a disposed material means its shader is built again next time, a visible stall
     }
     this.chips = list.map(([label, value, accent], i) => {
       const cv = chipCanvas(label, value, accent);
       const tex = new T.CanvasTexture(cv);
       tex.colorSpace = T.SRGBColorSpace;
       const h = 0.22, w = (h * cv.width) / cv.height;
-      const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, opacity: 0 }));
+      const mat = this.chipMats?.pop() || new T.MeshBasicMaterial({ transparent: true, toneMapped: false });
+      mat.map = tex; mat.opacity = 0;
+      const mesh = new T.Mesh(new T.PlaneGeometry(w, h), mat);
       // fan out above and to the right of the pill
       const slots = [[-1.55, 2.5], [0.05, 2.82], [-1.05, 3.16], [0.55, 3.5]];
       const [x, y] = slots[i % slots.length];
@@ -266,7 +289,7 @@ export class Studio {
     for (const t of this.threads) {
       this.cloud.remove(t.line);
       t.line.geometry.dispose();
-      t.line.material.dispose();
+      (this.lineMats ||= []).push(t.line.material); // kept, so the line shader isn't built again
     }
     this.threads = [];
   }
@@ -279,7 +302,7 @@ export class Studio {
     while (this.threads.length < wanted.length) {
       const g = new LineGeometry();
       g.setPositions(new Array(3 * 24).fill(0));
-      const mat = new LineMaterial({ color: MINT, linewidth: this.mobile ? 2 : 2.6, transparent: true, opacity: 0.95, worldUnits: false, toneMapped: false });
+      const mat = this.lineMats?.pop() || new LineMaterial({ color: MINT, linewidth: this.mobile ? 2 : 2.6, transparent: true, opacity: 0.95, worldUnits: false, toneMapped: false });
       mat.resolution.set(size.x, size.y);
       const line = new Line2(g, mat);
       line.frustumCulled = false;
@@ -311,6 +334,7 @@ export class Studio {
     const w = innerWidth, h = innerHeight;
     this.mobile = w < 760;
     this.renderer.setSize(w, h, false);
+    this.renderer.shadowMap.needsUpdate = true;
     this.camera.aspect = w / h;
     this.camera.fov = w / h < 0.8 ? 50 : 36;
     this.camera.updateProjectionMatrix();
@@ -337,6 +361,7 @@ export class Studio {
 
   frame(step, draw = true) {
     const delta = this.clock.getDelta();
+    if (draw && step === undefined) this.gov.tick(delta);
     const dt = step ?? Math.min(delta, 0.05);
     const time = this.clock.getElapsedTime();
     const k = this.reduced ? 1 : 1 - Math.pow(0.0009, dt); // smoothing

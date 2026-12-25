@@ -7,6 +7,7 @@
 import * as T from "three";
 import { RoomEnvironment, RoundedBoxGeometry } from "three";
 import { EXRLoader, RectAreaLightUniformsLib, EffectComposer, OutputPass, N8AOPass } from "three-extra";
+import { governor, warm } from "../../lib/frame.js";
 import { build, size } from "./pieces.js";
 import { floorMaps, plaster, normal, grain } from "./tex.js";
 
@@ -30,12 +31,14 @@ const DAIS = new T.Vector3(0.2, 0, -0.55), R = 1.7; // where the results stand
 export function room(canvas, { reduced = false, start = 0, onFront = () => {}, onOpen = () => {}, onTime = () => {} } = {}) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   const small = () => Math.min(innerWidth, innerHeight) < 700;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small() ? 1.5 : 1.75));
+  const lite = small(); // phones: no ambient-occlusion pass, cheaper shadows, and frames drawn only while something moves
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.VSMShadowMap;
+  renderer.shadowMap.type = lite ? T.PCFShadowMap : T.VSMShadowMap;
+  let dirty = 4; // frames still to draw although nothing moves (a texture arrived, the size changed)
+  let drawn = 0; // when a frame was last drawn: at rest a phone still draws twice a second, to pick up pictures as they arrive
   RectAreaLightUniformsLib.init();
 
   const scene = new T.Scene();
@@ -46,7 +49,7 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
   new EXRLoader().load(new URL("./tex/apartment.exr", import.meta.url).href, (hdr) => {
     hdr.mapping = T.EquirectangularReflectionMapping;
     const env = pm.fromEquirectangular(hdr).texture; hdr.dispose();
-    scene.environment = env; scene.environmentRotation = new T.Euler(0, 1.2, 0);
+    scene.environment = env; scene.environmentRotation = new T.Euler(0, 1.2, 0); dirty = 4;
   }, undefined, () => {});
 
   const camera = new T.PerspectiveCamera(40, 1, 0.05, 60);
@@ -129,7 +132,7 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
   const idle = new T.Group(); world.add(idle);
   let idleLights = [];
   function furnish(byId) {
-    idle.clear(); idleLights = [];
+    idle.clear(); idleLights = []; dirty = 4;
     for (const [id, x, z, turn, y = 0] of IDLE) {
       const p = byId.get(id); if (!p) continue;
       const lights = [];
@@ -163,7 +166,11 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
   const ao = new N8AOPass(scene, camera, 1, 1);
   Object.assign(ao.configuration, { aoRadius: 0.7, distanceFalloff: 0.7, intensity: 3.2, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 10, gammaCorrection: false, halfRes: small() });
   composer.addPass(ao); composer.addPass(new OutputPass());
-  let post = true;
+  let post = !lite;
+  const gov = governor(renderer, {
+    start: Math.min(devicePixelRatio, lite ? 1.1 : 1.75), max: Math.min(devicePixelRatio, lite ? 1.5 : 1.75), min: lite ? 0.75 : 1,
+    onChange: () => { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(W, Hh); dirty = 4; },
+  });
   function resize() {
     const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); Hh = Math.max(1, r.height);
     phone = W < 760;
@@ -171,6 +178,7 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
     camera.aspect = W / Hh;
     camera.fov = phone ? (W / Hh < 0.7 ? 58 : 50) : 40;
     camera.updateProjectionMatrix();
+    dirty = 4;
   }
   new ResizeObserver(resize).observe(canvas); resize();
 
@@ -181,7 +189,7 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
   let px = 0, py = 0, mx = 0, my = 0;
 
   function place() {
-    spin.clear(); slots = []; slotLights = [];
+    spin.clear(); slots = []; slotLights = []; dirty = 4;
     items.forEach((it, i) => {
       const lights = [];
       const g = build(it, lights);
@@ -205,7 +213,9 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
 
   let last = performance.now(), t0 = performance.now(), wantsFrame = true;
   function frame(now) {
-    const dt = Math.min(100, now - last) || 16; last = now;
+    const raw = now - last, dt = Math.min(100, raw) || 16; last = now;
+    const was0 = [p, modeT, k, mx, my, shiftX, flipAt];
+    let settling = false;
     const tt = (now - t0) / 1000;
     // mode change: the furniture lowers into the floor one piece after another, the dais rises
     const want = mode === "show" ? 1 : 0;
@@ -226,6 +236,7 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
     slots.forEach((h, i) => {
       const up = Math.max(0, 1 - Math.abs(i - p));
       h.userData.pop += (up - h.userData.pop) * 0.15;
+      if (Math.abs(up - h.userData.pop) > 0.001) settling = true;
       const c = h.children[0], base = c.userData.base ?? (c.userData.base = c.scale.x);
       c.scale.setScalar(base * (0.8 + 0.2 * h.userData.pop));
       c.position.y = h.userData.pop * 0.03 + (pendant(i) ? -1.0 * c.scale.x : 0);
@@ -248,7 +259,7 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
       pos.lerp(DAIS.clone().addScaledVector(dir, R + 3.3).setY(1.55), m); // a step further back, so the piece fits the narrow screen
       look.y += 0.08 * m; look.x -= 0.25 * (1 - m);
     }
-    const breathe = reduced ? 0 : Math.sin(tt * 0.35) * 0.012 * (1 - m);
+    const breathe = reduced || lite ? 0 : Math.sin(tt * 0.35) * 0.012 * (1 - m);
     const side = new T.Vector3(-dir.z, 0, dir.x);
     camera.position.copy(pos).addScaledVector(side, mx * 0.18).add(new T.Vector3(0, -my * 0.06 + breathe, 0));
     camera.lookAt(look.clone().addScaledVector(side, mx * 0.05));
@@ -257,12 +268,23 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
     shiftX += (want2 - shiftX) * (reduced ? 1 : 0.08);
     const shiftY = phone ? Hh * 0.18 * m : 0; // the sheet covers the lower part of a phone
     if (Math.abs(shiftX) > 0.5 || shiftY > 0.5) camera.setViewOffset(W, Hh, shiftX, shiftY, W, Hh); else camera.clearViewOffset();
-    if (post) { try { composer.render(); } catch (e) { post = false; console.warn("post effects off:", e?.message || e); renderer.render(scene, camera); } }
-    else renderer.render(scene, camera);
+    // on phones, skip drawing a frame that would look the same as the last one
+    const moved = settling || breathe !== 0 || flipAt >= 0 || [p, modeT, k, mx, my, shiftX, flipAt].some((v, i) => Math.abs(v - was0[i]) > 1e-5);
+    if (!lite || moved || dirty > 0 || now - drawn > 500) {
+      if (dirty > 0) dirty--;
+      drawn = now;
+      gov.tick(raw / 1000);
+      if (post) { try { composer.render(); } catch (e) { post = false; console.warn("post effects off:", e?.message || e); renderer.render(scene, camera); } }
+      else renderer.render(scene, camera);
+    } else last = now;
     wantsFrame = !document.hidden;
     if (wantsFrame) requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  // build every shader before the first frame, while the canvas is still hidden, then start the clock
+  const ready = Promise.resolve().then(async () => {
+    await warm(renderer, scene, camera);
+    last = t0 = performance.now(); frame(last);
+  });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !wantsFrame) { wantsFrame = true; last = performance.now(); requestAnimationFrame(frame); } });
 
   const day = new T.Color("#fff0d8"), dusk = new T.Color("#ff8a4c"), skyDay = new T.Color("#e6eef8"), skyDusk = new T.Color("#5b6fa8");
@@ -324,7 +346,7 @@ export function room(canvas, { reduced = false, start = 0, onFront = () => {}, o
   function go(i) { target = clamp(i, 0, items.length - 1); }
 
   return {
-    furnish,
+    furnish, ready,
     show(list) {
       items = list.slice(0, 8); place();
       front = -1; p = reduced ? 0 : -1.2; target = 0;
