@@ -27,7 +27,7 @@ const WALL = -3.1, SIDE = -3.1, H = 2.9, THICK = 0.24; // inner face of the back
 const WIN = { x: 1.3, w: 2.1, y: 0.42, h: 2.18 }; // the window, in the back wall
 const DAIS = new T.Vector3(0.2, 0, -0.55), R = 1.7; // where the results stand
 
-export function room(canvas, { reduced = false, onFront = () => {}, onOpen = () => {}, onTime = () => {} } = {}) {
+export function room(canvas, { reduced = false, start = 0, onFront = () => {}, onOpen = () => {}, onTime = () => {} } = {}) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   const small = () => Math.min(innerWidth, innerHeight) < 700;
   renderer.setPixelRatio(Math.min(devicePixelRatio, small() ? 1.5 : 1.75));
@@ -176,7 +176,7 @@ export function room(canvas, { reduced = false, onFront = () => {}, onOpen = () 
 
   // ---------------------------------------------------------------- state, all driven by one clock
   let mode = "idle", modeT = 0; // 0 = at rest, 1 = showing results
-  let p = 0, target = 0, k = 0, kFrom = 0, kTo = 0, flipAt = -1, front = -1, shiftX = 0;
+  let p = 0, target = 0, k = start, kFrom = start, kTo = start, flipAt = -1, front = -1, shiftX = 0;
   const step = () => (Math.PI * 2) / Math.max(items.length, 7);
   let px = 0, py = 0, mx = 0, my = 0;
 

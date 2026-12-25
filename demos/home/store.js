@@ -11,6 +11,15 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = (n) => (n == null ? "" : `€${Math.round(n).toLocaleString("en-IE")}`);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// the tour: one request per room, each in a different language
+const TOUR = [
+  ["Sofa für kleine Wohnung", "Deutsch", "The living room"],
+  ["lampe douce pour lire", "Français", "The reading corner"],
+  ["mesa de comedor para 4 menos de 800 €", "Español", "The dining room"],
+  ["Bett mit Stauraum unter 900 €", "Deutsch", "The bedroom"],
+  ["couch my dog can't ruin", "English", "A home with a dog"],
+];
 const STRONG = 0.72; // share of the top score a result needs to count as a clear match
 
 const ASKS = [
@@ -40,6 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!mod) throw new Error("no module");
     ROOM = mod.room($("#room"), {
       reduced,
+      start: location.hash === "#morning" ? 0 : 1,
       onFront: front,
       onOpen: () => ROOM.next(),
       onTime: (k, haze) => { document.documentElement.style.setProperty("--k", k.toFixed(3)); document.documentElement.style.setProperty("--haze", haze.toFixed(3)); },
@@ -49,7 +59,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (e) { console.warn("3D unavailable:", e?.message || e); ROOM = null; $("#stage").classList.add("flat"); }
   const start = new URLSearchParams(location.search).get("q");
   if (start) { setQuery(start); run(start); }
-  if (location.hash === "#evening") setTime(1);
+  if (location.hash === "#morning") setTime(0);
+  if (location.hash === "#tour") tour();
 });
 
 // ------------------------------------------------------------ events
@@ -76,6 +87,13 @@ function wire() {
   $("#p-next").addEventListener("click", () => ROOM?.next());
   $("#p-close").addEventListener("click", () => { setQuery(""); rest(); });
   $("#rail").addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (b) ROOM?.go(+b.dataset.n); });
+  $("#tour").addEventListener("click", () => (touring ? stopTour() : tour()));
+  // any touch of the page by the visitor hands it back to them
+  for (const ev of ["pointerdown", "keydown", "wheel"]) addEventListener(ev, (e) => {
+    if (!touring || !e.isTrusted || e.target.closest?.("#tour, .tour-veil, .tour-dock")) return;
+    if (ev === "keydown" && !["Escape", "ArrowLeft", "ArrowRight", "Tab", "Enter", " "].includes(e.key) && e.target !== $("#q")) return;
+    stopTour();
+  }, { capture: true, passive: true });
   $("#am").addEventListener("click", () => setTime(0));
   $("#pm").addEventListener("click", () => setTime(1));
   addEventListener("keydown", (e) => {
@@ -102,6 +120,101 @@ function setTime(k) {
 }
 // keep the piece at the front clear of the panel on the right
 function offset() { if (ROOM) ROOM.setOffset(innerWidth > 760 ? Math.min(220, innerWidth * 0.14) : 0); }
+
+// ------------------------------------------------------------ the tour
+// The search box lifts into the middle of the room, writes a request in one language, then sets it down;
+// the stand rises with what fits and turns through the best few before the next room.
+let touring = false;
+async function tour() {
+  if (!INDEX || touring) return;
+  touring = true;
+  const b = $("#tour"), q = $("#q");
+  b.classList.add("on"); b.querySelector(".tour-label").textContent = "Stop the tour";
+  dock().classList.add("on");
+  for (let n = 0; touring; n++) {
+    const [text, tongue, where] = TOUR[n % TOUR.length];
+    await lift(true, where, `${tongue} · ${(n % TOUR.length) + 1} of ${TOUR.length}`);
+    if (!touring) return;
+    setQuery("");
+    await sleep(reduced ? 150 : 420);
+    for (const ch of text) {
+      if (!touring) return;
+      q.value += ch; q.scrollLeft = q.scrollWidth; $("#clear").hidden = false;
+      await sleep(reduced ? 0 : /\s/.test(ch) ? 110 : 48 + Math.random() * 55);
+    }
+    await sleep(reduced ? 300 : 700);
+    if (!touring) return;
+    await lift(false);
+    run(text);
+    // let the stand come up, then turn it through the best pieces
+    await sleep(reduced ? 1800 : 2600);
+    const turns = Math.min(2, SHOWN.length - 1);
+    for (let t = 0; t < turns && touring; t++) { ROOM?.next(); await sleep(reduced ? 1800 : 2300); }
+    if (!touring) return;
+    await sleep(900);
+  }
+}
+function stopTour() {
+  if (!touring) return;
+  touring = false;
+  lift(false);
+  dock().classList.remove("on");
+  const b = $("#tour");
+  b.classList.remove("on"); b.querySelector(".tour-label").textContent = "Show me around";
+}
+
+// a small lamp at the top of the room while the tour runs, so there's always a way out
+const dock = () => $("#tour-dock") || (() => {
+  const d = document.createElement("button");
+  d.type = "button"; d.id = "tour-dock"; d.className = "tour-dock";
+  d.innerHTML = `<span class="tour-ring" aria-hidden="true"><i></i></span>Touring the store · Stop`;
+  d.addEventListener("click", stopTour);
+  document.body.appendChild(d);
+  return d;
+})();
+let lifted = false, hole = null;
+const veil = () => $("#tour-veil") || (() => {
+  const v = document.createElement("div");
+  v.id = "tour-veil"; v.className = "tour-veil";
+  v.innerHTML = `<p class="tour-where"></p><p class="tour-step"></p><button type="button" class="tour-stop">Stop the tour</button>`;
+  v.addEventListener("click", stopTour);
+  $("#top").appendChild(v);
+  return v;
+})();
+// moves the search box between the header and the middle of the room, measuring both ends (a FLIP)
+function lift(on, where = "", step = "") {
+  const box = $("#find"), v = veil();
+  if (on) { v.querySelector(".tour-where").textContent = where; v.querySelector(".tour-step").textContent = step; }
+  if (on === lifted) return Promise.resolve();
+  lifted = on;
+  window.gsap?.killTweensOf(box); box.style.transform = "";
+  const from = box.getBoundingClientRect();
+  $("#suggest").hidden = true;
+  box.style.transition = "none"; // the header's own width easing would fight the move
+  if (on) {
+    if (getComputedStyle(box).position !== "fixed") {
+      hole = document.createElement("div"); hole.className = "find-hole";
+      hole.style.width = from.width + "px"; hole.style.height = from.height + "px";
+      box.before(hole);
+    }
+    box.classList.add("lifted");
+  } else {
+    box.classList.remove("lifted");
+    hole?.remove(); hole = null;
+  }
+  const to = box.getBoundingClientRect();
+  // a caret where there's a mouse; on a phone a focus would bring up the keyboard
+  if (on && matchMedia("(pointer: fine)").matches) $("#q").focus({ preventScroll: true }); else $("#q").blur();
+  v.classList.toggle("on", on);
+  const settle = () => { box.style.transition = ""; };
+  const gsap = window.gsap;
+  if (!gsap || reduced) { requestAnimationFrame(() => requestAnimationFrame(settle)); return Promise.resolve(); }
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+  return new Promise((done) => gsap.fromTo(box,
+    { x: dx, y: dy, scaleX: from.width / to.width, scaleY: from.height / to.height, rotateX: on ? 0 : -8 },
+    { x: 0, y: 0, scaleX: 1, scaleY: 1, rotateX: 0, duration: on ? 0.9 : 0.65, ease: on ? "expo.out" : "power3.inOut",
+      clearProps: "transform", onComplete: () => { settle(); done(); } }));
+}
 
 // ------------------------------------------------------------ searching
 let seq = 0;

@@ -7,7 +7,7 @@
 /* One number, --k, runs from 0 (morning) to 1 (evening). Every colour that changes with the light is mixed on it. */
 :root {
   color-scheme: light;
-  --k: 0; --haze: 0;
+  --k: 1; --haze: 0;
   --clay: #c4653f;   /* the one accent: terracotta */
   --plaster: #efe6da;
   --oak: #c9a06a;
@@ -234,3 +234,56 @@ h1 em, h2 em { color: var(--clay); }
 @media (max-width: 760px) {
   .stage::before { background: linear-gradient(180deg, color-mix(in srgb, #f6efe4 calc((1 - var(--k)) * 100%), #191b28) 0%, color-mix(in srgb, #f6efe4d8 calc((1 - var(--k)) * 100%), #191b28c8) 40%, transparent 70%); }
 }
+
+/* ---------------------------------------------------------------- the tour */
+.tour { display: inline-flex; align-items: center; gap: 14px; margin-top: 26px; height: 58px; padding: 0 26px 0 8px; border: 0; border-radius: 99px;
+  background: var(--ink); color: var(--ground); font: 600 15.5px/1 var(--body); cursor: pointer; box-shadow: 0 18px 40px -16px #0000008c; transition: translate .3s var(--out), box-shadow .3s; }
+.tour:hover { translate: 0 -2px; box-shadow: 0 24px 48px -18px #000000a0; }
+.tour:active { translate: 0 1px; }
+.tour small { font: 500 12.5px/1 var(--body); opacity: .62; padding-left: 14px; border-left: 1px solid color-mix(in srgb, var(--ground) 30%, transparent); }
+/* a small lamp: a warm bulb with a halo that breathes */
+.tour-ring { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle, #ffd29a55, transparent 70%); }
+.tour-ring::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1.5px solid #f0b57a80; animation: halo 2.6s var(--out) infinite; }
+.tour-ring i { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff3dc, #f0a65f); box-shadow: 0 0 14px 3px #f3b26e99; }
+.tour.on .tour-ring i { background: #c4653f; box-shadow: 0 0 0 4px #c4653f44; border-radius: 3px; width: 11px; height: 11px; }
+.tour.on .tour-ring::before { animation-duration: 1.2s; }
+@keyframes halo { 0% { scale: .8; opacity: 1; } 100% { scale: 1.35; opacity: 0; } }
+
+.find.lifted, .find.lifted:focus-within { position: fixed; left: 50%; top: 50%; right: auto; bottom: auto; z-index: 7; width: min(720px, calc(100vw - 32px));
+  margin: -38px 0 0 calc(min(720px, calc(100vw - 32px)) / -2); color: #1f1d1a; transition: none; transform-origin: 50% 50%; }
+.find.lifted input, .top.solid .find.lifted input { height: 76px; padding: 0 30px 0 66px; border: 1px solid #fffaf3; background: #fffaf3; color: #1f1d1a;
+  font: 400 clamp(19px, 2.3vw, 27px) var(--body); box-shadow: 0 0 0 8px #f3b26e2e, 0 50px 110px -24px #05060ccc; caret-color: var(--clay); }
+.find.lifted .find-icon { left: 26px; width: 24px; height: 24px; stroke: var(--clay); }
+.find.lifted .find-clear, .find.lifted .suggest { display: none; }
+.find-hole { justify-self: end; }
+.tour-veil { position: fixed; inset: 0; z-index: 6; background: radial-gradient(60% 55% at 50% 50%, #191b28b0, #0b0c14e6); opacity: 0; visibility: hidden;
+  transition: opacity .55s var(--out), visibility 0s .55s; cursor: pointer; color: #f4ede2; text-align: center; }
+@supports (backdrop-filter: blur(1px)) { .tour-veil { background: radial-gradient(60% 55% at 50% 50%, #191b2880, #0b0c14c8); backdrop-filter: blur(10px) saturate(1.15); } }
+.tour-veil.on { opacity: 1; visibility: visible; transition: opacity .55s var(--out); }
+.tour-where { position: absolute; left: 16px; right: 16px; top: calc(50% - 132px); margin: 0; font: italic 400 clamp(30px, 4.4vw, 52px)/1 var(--serif); }
+.tour-step { position: absolute; left: 0; right: 0; top: calc(50% - 72px); margin: 0; font: 600 11.5px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+.tour-stop { position: absolute; left: 50%; top: calc(50% + 66px); translate: -50% 0; height: 42px; padding: 0 22px; border: 1px solid #f4ede266; border-radius: 99px;
+  background: none; color: inherit; font: 600 14px var(--body); cursor: pointer; }
+.tour-stop:hover { background: #f4ede21a; }
+.tour-veil.on .tour-where, .tour-veil.on .tour-step { animation: tour-in .7s var(--out) both; }
+.tour-veil.on .tour-step { animation-delay: .08s; }
+@keyframes tour-in { from { opacity: 0; translate: 0 12px; } }
+@media (max-width: 760px) {
+  .tour { height: 52px; margin-top: 20px; font-size: 15px; }
+  .tour small { display: none; }
+  .find.lifted, .find.lifted:focus-within { top: 46%; }
+  .find.lifted input, .top.solid .find.lifted input { height: 64px; padding-left: 56px; font-size: 18px; }
+  .find.lifted .find-icon { left: 22px; }
+  .tour-where { top: calc(46% - 116px); font-size: 34px; }
+  .tour-step { top: calc(46% - 62px); }
+  .tour-stop { top: calc(46% + 58px); }
+}
+@media (prefers-reduced-motion: reduce) { .tour-ring::before { animation: none; } .tour-veil.on .tour-where, .tour-veil.on .tour-step { animation: none; } }
+.tour-dock { white-space: nowrap; position: fixed; left: 50%; top: 78px; z-index: 5; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px 0 2px; translate: -50% -10px;
+  border: 1px solid var(--hair); border-radius: 99px; background: var(--glass); color: var(--ink); font: 500 13px/1 var(--body); cursor: pointer; opacity: 0; visibility: hidden;
+  transition: opacity .4s var(--out), translate .4s var(--out), visibility 0s .4s; }
+@supports (backdrop-filter: blur(1px)) { .tour-dock { backdrop-filter: blur(14px); } }
+.tour-dock .tour-ring { width: 34px; height: 34px; }
+.tour-dock .tour-ring i { width: 9px; height: 9px; }
+.tour-dock.on { opacity: 1; visibility: visible; translate: -50% 0; transition: opacity .4s var(--out), translate .4s var(--out); }
+@media (max-width: 760px) { .tour-dock { top: 70px; } }
