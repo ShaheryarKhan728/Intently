@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const byId = new Map(INDEX.products.map((p) => [p.id, p]));
   const stage = $("#stage");
   stage.classList.add("warming");
-  await afterIntro(1400);
+  await afterIntro(1000);
   const mod = await roomMod();
   try {
     if (!mod) throw new Error("no module");

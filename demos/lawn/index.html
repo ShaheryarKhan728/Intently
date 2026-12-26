@@ -8,6 +8,8 @@
   <meta name="description" content="A demo store for Intently: search a sample of 48 Pakistani clothing items in English, Roman Urdu or Urdu.">
   <meta name="theme-color" content="#de2a6b">
   <link rel="preload" href="../../fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="img/hero-phone.webp" media="(max-width: 759px)">
+  <link rel="preload" as="image" href="img/hero-desk.webp" media="(min-width: 760px)">
   <link rel="stylesheet" href="store.css">
   <script>document.documentElement.classList.add("js")</script>
   <script type="importmap">{ "imports": { "three": "../../vendor/three.js", "stemmer": "../../vendor/stemmer.js" } }</script>
@@ -39,7 +41,8 @@
 
   <main>
     <section class="yard" id="hero" aria-labelledby="hero-title">
-      <div class="yard-stage" id="stage">
+      <div class="yard-stage warming" id="stage">
+        <div class="poster" aria-hidden="true"></div>
         <canvas class="yard-canvas" id="yard" tabindex="0" aria-label="Block-printed cloth hanging in a courtyard. Drag a piece to move it, or press Enter to open one."></canvas>
         <div class="bolts" id="bolts" aria-hidden="true"></div>
         <div class="yard-copy" id="copy-a">

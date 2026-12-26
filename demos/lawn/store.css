@@ -89,6 +89,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .yard-stage.live .yard-canvas { cursor: none; }
 .yard-canvas { transition: opacity 1.1s cubic-bezier(.22,1,.36,1); }
 .yard-stage.warming .yard-canvas { opacity: 0; }
+/* a still of the courtyard, shown at once; the live cloth fades in over it */
+.yard-stage .poster { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url(img/hero-desk.webp) center / cover no-repeat; }
+@media (max-width: 759px) { .yard-stage .poster { background-image: url(img/hero-phone.webp); } }
+.yard-stage.flat .poster { display: none; }
 .js:not(.shown) .yard-copy, .js:not(.shown) .yard-hint { visibility: hidden; animation: show-anyway 0s 2.5s forwards; }
 @keyframes show-anyway { to { visibility: visible; } }
 .yard-stage:not(.live) .yard-canvas { background: radial-gradient(60% 80% at 75% 45%, #f2b51d40, transparent 70%), var(--rani); }

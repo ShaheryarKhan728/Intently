@@ -320,7 +320,7 @@ async function yard() {
   const want = ["yellow", "black", "teal", "maroon", "white", "green", "pink", "navy", "orange", "blue"];
   const picks = [];
   for (const c of want) { const p = INDEX.products.find((x) => x.colors?.[0] === c && !picks.includes(x)); if (p) picks.push(p); }
-  await afterIntro(3000);
+  await afterIntro(2400);
   const m = await three();
   YARD = m && await m.courtyard({
     canvas: $("#yard"), host: stage, products: picks, reduced,

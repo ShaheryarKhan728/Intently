@@ -79,6 +79,10 @@ em { font-style: italic; }
   background: radial-gradient(120% 80% at 70% 30%, color-mix(in srgb, #fbf4ea calc((1 - var(--k)) * 100%), #2b2d3c), var(--ground) 70%); transition: background-color .3s; }
 #room { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; outline: none; transition: opacity 1.2s cubic-bezier(.22,1,.36,1); }
 .stage.warming #room { opacity: 0; }
+/* a still of the evening room, shown at once; the live room fades in over it */
+.stage .poster { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url(img/hero-desk.webp) center / cover no-repeat; }
+@media (max-width: 759px) { .stage .poster { background-image: url(img/hero-phone.webp); } }
+.stage.flat .poster { display: none; }
 .stage.showing #room { cursor: grab; }
 #room.dragging { cursor: grabbing; }
 .haze { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--haze);

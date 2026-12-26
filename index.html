@@ -9,12 +9,15 @@
   <meta name="theme-color" content="#101113">
   <link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="img/hero-phone.webp" media="(max-width: 759px)">
+  <link rel="preload" as="image" href="img/hero-desk.webp" media="(min-width: 760px)">
   <link rel="stylesheet" href="src/site.css">
   <script>document.documentElement.classList.add("js")</script>
   <script src="config.js"></script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.js", "stemmer": "./vendor/stemmer.js" } }</script>
 </head>
 <body>
+  <div class="studio-poster" aria-hidden="true"></div>
   <canvas id="studio" aria-hidden="true"></canvas>
   <div class="vignette" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>

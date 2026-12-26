@@ -319,7 +319,7 @@ boot3D();
 
 async function boot3D() {
   try {
-    const [{ Studio }] = await Promise.all([import("./scene.js"), document.fonts.ready, afterIntro(1500)]); // card textures are drawn with the site's fonts
+    const [{ Studio }] = await Promise.all([import("./scene.js"), document.fonts.ready, afterIntro(1200)]); // card textures are drawn with the site's fonts
     const real = new Studio($("#studio"), index, { currency: CFG.currency });
     const was = studio;
     real.station = was.station; real.cluster = was.cluster;
@@ -331,7 +331,7 @@ async function boot3D() {
     await real.start();
     document.documentElement.classList.add("studio-ready");
   } catch (e) {
-    console.warn("3D unavailable:", e?.message || e);
+    console.warn("3D unavailable:", e?.message || e); document.documentElement.classList.add("no3d");
   }
   ScrollTrigger.refresh();
 }

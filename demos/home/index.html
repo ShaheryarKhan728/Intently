@@ -8,6 +8,8 @@
   <meta name="description" content="A demo store for Intently: search 48 made-up furniture pieces in English, German, French or Spanish and see them in a 3D room.">
   <meta name="theme-color" content="#1c1d27">
   <link rel="preload" href="../../fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="img/hero-phone.webp" media="(max-width: 759px)">
+  <link rel="preload" as="image" href="img/hero-desk.webp" media="(min-width: 760px)">
   <link rel="stylesheet" href="store.css">
   <script type="importmap">{ "imports": { "three": "../../vendor/three.js", "stemmer": "../../vendor/stemmer.js", "three-extra": "../../vendor/three-extra.js" } }</script>
 </head>
@@ -38,7 +40,8 @@
   </header>
 
   <main>
-    <section class="stage" id="stage" aria-labelledby="stage-title">
+    <section class="stage warming" id="stage" aria-labelledby="stage-title">
+      <div class="poster" aria-hidden="true"></div>
       <canvas id="room" aria-hidden="true"></canvas>
       <div class="haze" aria-hidden="true"></div>
       <div class="grain" aria-hidden="true"></div>

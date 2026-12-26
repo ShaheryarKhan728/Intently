@@ -29,6 +29,10 @@ a { color: inherit; }
 
 #studio { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; z-index: 0; opacity: 0; transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1); }
 .studio-ready #studio { opacity: 1; }
+/* a still of the scene's first frame, shown at once; the live scene fades in over it */
+.studio-poster { position: fixed; inset: 0; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; background: url(../img/hero-desk.webp) center / cover no-repeat; }
+@media (max-width: 759px) { .studio-poster { background-image: url(../img/hero-phone.webp); } }
+.no3d .studio-poster { display: none; }
 /* the hero words wait for the opening motion; if the script never runs they show after a moment anyway */
 .js:not(.shown) .hero-copy { visibility: hidden; animation: show-anyway 0s 2.5s forwards; }
 @keyframes show-anyway { to { visibility: visible; } }
