@@ -273,7 +273,7 @@ function why(r, sep = "") {
         const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data).toString() });
         if (!r.ok) throw new Error(r.status);
       } else if (CFG.formMode === "endpoint" && CFG.requestEndpoint) {
-        const r = await fetch(CFG.requestEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
+        const r = await fetch(CFG.requestEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: `${CFG.name} key request from ${payload.name}`, ...payload }) });
         if (!r.ok) throw new Error(r.status);
       } else {
         await wait;

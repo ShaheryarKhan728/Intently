@@ -12,8 +12,8 @@ window.INTENTLY_CONFIG = {
   //   "preview"  sends nothing and says so (the default, safe for testing)
   //   "netlify"  uses Netlify Forms when the site is hosted on Netlify
   //   "endpoint" posts JSON to requestEndpoint below (Formspree, your own API, ...)
-  formMode: "preview",
-  requestEndpoint: "",
+  formMode: "endpoint",
+  requestEndpoint: "https://formspree.io/f/xqpbwlvk",
   // a line under the form, for example how soon you reply
   contactNote: "",
 };
