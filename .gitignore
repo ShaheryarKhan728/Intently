@@ -13,10 +13,8 @@
 *.prores
 
 # Folders that hold reel renders and working media
-reels/
 renders/
 render/
 reel-renders/
-out/
-output/
 frames/
+reels/renders/
