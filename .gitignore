@@ -1,0 +1,22 @@
+# Reel videos and renders: keep them out of git (large files)
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.mkv
+*.avi
+*.wmv
+*.flv
+*.mpg
+*.mpeg
+*.3gp
+*.prores
+
+# Folders that hold reel renders and working media
+reels/
+renders/
+render/
+reel-renders/
+out/
+output/
+frames/
